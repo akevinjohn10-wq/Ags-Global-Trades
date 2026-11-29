@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Linkedin, Mail, Phone } from 'lucide-react';
 import { LogoMark } from '@/components/ui/Logo';
 import Button from '@/components/ui/Button';
@@ -6,46 +6,64 @@ import DotMap from '@/components/ui/DotMap';
 import { allHubs } from '@/data/globe';
 import { contactDetails, navLinks } from '@/data/siteContent';
 import Scramble from '@/components/ui/Scramble';
+import TopBlur from '@/components/layout/TopBlur';
+
+/** Is the page right under the header dark or light? Reads the first solid background under a few points. */
+function toneUnderHeader(header: HTMLElement | null): 'dark' | 'light' {
+  let dark = 0;
+  let light = 0;
+  for (const fx of [0.2, 0.5, 0.8]) {
+    const stack = document.elementsFromPoint(window.innerWidth * fx, 26);
+    let found: 'dark' | 'light' | null = null;
+    for (const start of stack) {
+      if (header && header.contains(start)) continue;
+      for (let el: Element | null = start; el && !found; el = el.parentElement) {
+        const forced = (el as HTMLElement).dataset?.navTone;
+        if (forced === 'dark' || forced === 'light') found = forced;
+        else {
+          const m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
+          if (m && (m[3] === undefined || Number(m[3]) > 0.5)) {
+            const [r, g, b] = m.slice(0, 3).map((v) => Number(v) / 255);
+            found = 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.5 ? 'dark' : 'light';
+          }
+        }
+      }
+      if (found) break;
+    }
+    if (found === 'light') light++;
+    else dark++;
+  }
+  return light > dark ? 'light' : 'dark';
+}
 
 /** Header: Apple-style global nav bar, and a full-screen "Menu" overlay. */
 export default function Navbar() {
   const [open, setOpen] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const [past, setPast] = useState(false);
+  const [tone, setTone] = useState<'dark' | 'light'>('dark');
+  const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    // Hide on scroll down, show on scroll up. Direction must hold for a few
-    // pixels before the header moves, so small scroll jitter (trackpads,
-    // smooth scrolling, the scroll-linked globe) can't make it flicker.
-    let lastY = window.scrollY;
-    let travel = 0;
+    // The header stays put (transparent over the page, like ClearPath); only its colour follows
+    // the section underneath. Checked at most every ~120ms while scrolling.
     let frame = 0;
+    let last = 0;
     const update = () => {
       frame = 0;
-      const y = Math.max(0, window.scrollY);
-      const dy = y - lastY;
-      lastY = y;
-      // over the hero the bar is see-through; past it, light sections need a backing to stay readable
-      setPast(y > window.innerHeight * 0.85);
-      if (y < 80) {
-        travel = 0;
-        setHidden(false);
-        return;
-      }
-      if (dy === 0) return;
-      if (Math.sign(dy) !== Math.sign(travel)) travel = 0;
-      travel += dy;
-      if (travel > 14) setHidden(true);
-      else if (travel < -14) setHidden(false);
+      last = performance.now();
+      setTone(toneUnderHeader(headerRef.current));
     };
     const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+      if (frame) return;
+      const wait = Math.max(0, 120 - (performance.now() - last));
+      frame = window.setTimeout(() => requestAnimationFrame(update), wait);
     };
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
     return () => {
       window.removeEventListener('scroll', onScroll);
-      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener('resize', onScroll);
+      if (frame) clearTimeout(frame);
     };
   }, []);
 
@@ -67,17 +85,17 @@ export default function Navbar() {
 
   return (
     <>
+      <TopBlur tone={tone} hidden={open} />
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-transform duration-[600ms] ease-expo will-change-transform ${
-          hidden && !open ? '-translate-y-full' : 'translate-y-0'
-        }`}
+        ref={headerRef}
+        className="fixed inset-x-0 top-0 z-50"
       >
         {/* Apple's global nav (awesome-design-md/apple, global-nav): a 44px translucent bar, 12px links
             spread evenly across a 1024px row, logo at the left end, two icons at the right end */}
-        <div className={`transition-colors duration-500 ${past || open ? 'bg-[rgba(22,22,23,0.8)] backdrop-blur-[20px] backdrop-saturate-[180%]' : 'bg-transparent'}`}>
+        <div className="bg-transparent">
           <nav
             aria-label="Primary"
-            className="mx-auto flex h-11 max-w-[1024px] items-center justify-end px-4 md:justify-between md:pl-[max(22px,calc(170px_-_(100vw_-_1024px)/2))] text-[14px] leading-none tracking-[-0.01em] text-[#e8e8ed] antialiased sm:px-[22px]"
+            className={`mx-auto flex h-11 max-w-[1024px] items-center justify-end px-4 md:justify-between md:pl-[max(22px,calc(170px_-_(100vw_-_1024px)/2))] text-[14px] leading-none tracking-[-0.01em] antialiased transition-colors duration-500 sm:px-[22px] ${tone === 'light' && !open ? 'text-[#1d1d1f]' : 'text-[#e8e8ed]'}`}
             style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif' }}
           >
             {navLinks.slice(1).map((link) => (
@@ -105,7 +123,7 @@ export default function Navbar() {
         {/* the logo stands on its own at the top left, lined up with the page content */}
         <div className="container-x pointer-events-none absolute inset-x-0 top-0 flex h-11 items-center">
           <a href="#home" aria-label="AGS Global Trade home" className="pointer-events-auto mt-2 opacity-95 transition-opacity hover:opacity-100">
-            <LogoMark height={32} />
+            <LogoMark height={32} tone={tone === 'light' && !open ? 'dark' : 'light'} />
           </a>
         </div>
       </header>
@@ -117,6 +135,7 @@ export default function Navbar() {
         aria-modal="true"
         aria-label="Site menu"
         aria-hidden={!open}
+        data-lenis-prevent
         className={`fixed inset-0 z-40 overflow-y-auto bg-ink text-white transition-[clip-path,visibility] duration-[900ms] ease-expo ${
           open ? 'visible [clip-path:inset(0_0_0_0)]' : 'invisible [clip-path:inset(0_0_100%_0)]'
         }`}

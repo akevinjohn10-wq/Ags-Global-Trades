@@ -1,3 +1,4 @@
+import { scrollToTarget } from '@/lib/smoothScroll';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Lock, Mail, MessageCircle, Phone, X } from 'lucide-react';
 import { LogoMark } from '@/components/ui/Logo';
@@ -155,7 +156,7 @@ function Viewer({ c, onClose }: { c: Catalogue; onClose: () => void }) {
           )}
           {locked && (
             <div className="absolute inset-0 flex items-center justify-center p-4">
-              <div className="max-h-full w-full max-w-md overflow-y-auto rounded-lg border border-white/10 bg-[#0A1640] p-6 sm:p-8">
+              <div data-lenis-prevent className="max-h-full w-full max-w-md overflow-y-auto rounded-lg border border-white/10 bg-[#0A1640] p-6 sm:p-8">
                 <span className="flex h-11 w-11 items-center justify-center rounded-md bg-accent">
                   <Lock size={18} aria-hidden="true" />
                 </span>
@@ -244,7 +245,7 @@ export default function Catalogues() {
       const slug = (e as CustomEvent<string>).detail;
       const c = catalogues.find((x) => x.slug === slug);
       if (!c) return;
-      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (sectionRef.current) scrollToTarget(sectionRef.current);
       setOpen(c);
     };
     window.addEventListener('ags:open-catalogue', onOpen);
@@ -259,7 +260,7 @@ export default function Catalogues() {
     if (expanded) {
       // pin the current full height first so the fold animates instead of snapping
       requestAnimationFrame(() => requestAnimationFrame(() => setExpanded(false)));
-      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (sectionRef.current) scrollToTarget(sectionRef.current);
     } else setExpanded(true);
   };
 

@@ -16,6 +16,7 @@ import ChatAssistant from '@/components/ui/ChatAssistant';
 import BackToTop from '@/components/ui/BackToTop';
 import BrandCursor from '@/components/ui/BrandCursor';
 import ScrollProgress from '@/components/ui/ScrollProgress';
+import { destroySmoothScroll, initSmoothScroll } from '@/lib/smoothScroll';
 
 /** Makes the soft blue spotlight on every .spot card follow the cursor. */
 function useSpotlight() {
@@ -73,6 +74,10 @@ function usePointerEffects() {
 export default function App() {
   useSpotlight();
   usePointerEffects();
+  useEffect(() => {
+    initSmoothScroll();
+    return destroySmoothScroll;
+  }, []);
 
   return (
     <>

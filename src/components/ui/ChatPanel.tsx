@@ -380,7 +380,7 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
       </div>
 
       {/* conversation */}
-      <div ref={logRef} className="flex-1 space-y-3 overflow-y-auto bg-mist/60 px-4 py-5" aria-live="polite" aria-relevant="additions">
+      <div ref={logRef} data-lenis-prevent className="flex-1 space-y-3 overflow-y-auto bg-mist/60 px-4 py-5" aria-live="polite" aria-relevant="additions">
         {msgs.map((m) => (
           <div key={m.id} className={`chat-msg flex ${m.who === 'me' ? 'justify-end' : 'justify-start'}`}>
             <p

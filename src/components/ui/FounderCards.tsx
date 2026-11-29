@@ -36,8 +36,8 @@ export default function FounderCards() {
             shine={c.tone === 'light' ? 1.2 : 1}
             glare={0.5}
             tiltStrength={10}
-            width="100%"
-            height="auto"
+            width={"100%" as unknown as number}
+            height={"auto" as unknown as number}
             radius={18}
           >
             <img

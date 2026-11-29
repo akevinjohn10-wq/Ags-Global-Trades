@@ -1184,7 +1184,7 @@ function StoryFilm() {
     <section ref={sectionRef} id="services" aria-label="Our services" className="relative h-[1695vh] scroll-mt-24 bg-[#fbfbfb] md:h-[2070vh]">
       <div className="sticky top-0 h-[100lvh] overflow-hidden">
         <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />
-        <canvas ref={seaRef} aria-hidden="true" className="absolute inset-0 h-full w-full" style={{ display: 'none' }} />
+        <canvas ref={seaRef} aria-hidden="true" data-nav-tone="dark" className="absolute inset-0 h-full w-full" style={{ display: 'none' }} />
 
         {/* 7. the ship at sea */}
         <div ref={r('shipScene')} aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden" style={{ display: 'none', top: '100%' }}>
