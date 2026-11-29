@@ -15,13 +15,19 @@
   mix-blend-mode: screen;
 }
 .founder-card--light {
-  --rc-base: #ffffff !important;
+  --rc-base: linear-gradient(135deg, #f1f2f5 0%, #c9ccd4 55%, #e4e6ea 100%) !important;
   --rc-ink: #0a1640 !important;
-  --rc-muted: #3a4a72 !important;
+  --rc-muted: #2f3b5c !important;
 }
-.founder-card--light .reflective-card__canvas {
-  mix-blend-mode: multiply;
-  opacity: 0.55;
+/* brushed silver: the metal shader draws the plate, with a cool sheen on top */
+.founder-card--light .reflective-card__body::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.35) 48%, rgba(255, 255, 255, 0) 62%);
+  pointer-events: none;
 }
 .founder-card__map {
   position: absolute;

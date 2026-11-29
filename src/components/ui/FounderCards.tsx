@@ -23,17 +23,17 @@ const CARDS = [
 
 export default function FounderCards() {
   return (
-    <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+    <ul className="mt-5 grid gap-4 sm:grid-cols-2">
       {CARDS.map((c) => (
         <li key={c.key}>
           <ReflectiveCard
             className={`founder-card founder-card--${c.tone}`}
             theme={c.tone === 'light' ? 'light' : 'dark'}
-            tint={c.tone === 'light' ? '#ffffff' : '#8FB0FF'}
-            metalness={c.tone === 'light' ? 0.6 : 1}
+            tint={c.tone === 'light' ? '#e9ecf3' : '#8FB0FF'}
+            metalness={1}
             roughness={0.3}
             blurStrength={6}
-            shine={c.tone === 'light' ? 0.8 : 1}
+            shine={c.tone === 'light' ? 1.2 : 1}
             glare={0.5}
             tiltStrength={10}
             width="100%"
