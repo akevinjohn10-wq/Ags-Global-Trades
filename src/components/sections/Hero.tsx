@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { RotateCcw, X } from 'lucide-react';
 import SpecularButton from '@/components/ui/SpecularButton';
 import { transitionTo } from '@/components/layout/PageTransition';
+import { onScrollFrame } from '@/lib/smoothScroll';
 import Globe from '@/components/ui/Globe';
 import ShinyText from '@/components/ui/ShinyText';
 import { LogoMark } from '@/components/ui/Logo';
@@ -27,6 +28,10 @@ export default function Hero() {
   const flyRef = useRef<HTMLDivElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
   const enteredRef = useRef(false);
+  const settledRef = useRef(false);
+  const liftRef = useRef(0); // the copy's current scroll lift (px), as last set
+  // cached geometry for the flying logo, so scrolling does no layout reads
+  const geo = useRef<{ sx: number; sy: number; sh: number; nx: number; ny: number; nh: number } | null>(null);
   const raysRef = useRef<HTMLDivElement>(null);
   const dustRef = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(false);
@@ -49,7 +54,11 @@ export default function Hero() {
       onReady(() => {
         setEntered(true);
         enteredRef.current = true;
-        window.setTimeout(() => setSettled(true), 2000);
+        window.setTimeout(() => {
+          setSettled(true);
+          settledRef.current = true;
+          geo.current = null;
+        }, 2000);
         requestAnimationFrame(() => flyLogo());
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -68,11 +77,18 @@ export default function Hero() {
       nav.style.opacity = '0';
       return;
     }
-    // where the slot sits with the copy at rest (ignore the copy's own scroll fade/lift)
-    const copy = copyRef.current;
-    const lift = copy ? new DOMMatrixReadOnly(getComputedStyle(copy).transform === 'none' ? undefined : getComputedStyle(copy).transform).m42 : 0;
-    const a = slot.getBoundingClientRect();
-    const b = navSvg.getBoundingClientRect();
+    // where the slot sits with the copy at rest (page coords), and the header logo (fixed); measured
+    // once and reused, so each scroll frame is pure math. Live-measured during the entrance.
+    let g = geo.current;
+    if (!g || !settledRef.current) {
+      const a = slot.getBoundingClientRect();
+      const b = navSvg.getBoundingClientRect();
+      g = { sx: a.left, sy: a.top + window.scrollY - liftRef.current, sh: a.height || 1, nx: b.left, ny: b.top, nh: b.height || 1 };
+      if (settledRef.current) geo.current = g;
+    }
+    const a = { left: g.sx, top: g.sy - window.scrollY, height: g.sh };
+    const b = { left: g.nx, top: g.ny, height: g.nh };
+    const lift = 0;
     const raw = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.5)));
     const m = raw * raw * (3 - 2 * raw);
     const x = a.left + (b.left - a.left) * m;
@@ -93,9 +109,8 @@ export default function Hero() {
       raf = 0;
       const el = sectionRef.current;
       if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const span = rect.height - window.innerHeight;
-      const p = span > 0 ? Math.min(1, Math.max(0, -rect.top / span)) : 0;
+      const span = el.offsetHeight - window.innerHeight;
+      const p = span > 0 ? Math.min(1, Math.max(0, (window.scrollY - el.offsetTop) / span)) : 0;
       // the copy fades over the first 12% and the dive starts straight after (no pause on a still globe)
       setStage(Math.min(STAGES.length - 1, Math.floor((p / 0.12) * STAGES.length)));
       const d = Math.min(1, Math.max(0, (p - 0.1) / 0.9));
@@ -107,6 +122,7 @@ export default function Hero() {
         const t = Math.min(1, Math.max(0, (p - 0.005) / 0.11));
         const c = t * t * (3 - 2 * t);
         copyRef.current.style.opacity = String(1 - c);
+        liftRef.current = -c * 48;
         copyRef.current.style.transform = `translate3d(0, ${(-c * 48).toFixed(1)}px, 0)`;
         copyRef.current.style.visibility = c >= 0.999 ? 'hidden' : '';
       }
@@ -121,16 +137,17 @@ export default function Hero() {
         skyRef.current.style.transform = `translate(-50%, -50%) scale(${(0.02 + k * 1.2).toFixed(4)})`;
       }
     };
-    const onScroll = () => {
+    const onResize = () => {
+      geo.current = null;
       if (!raf) raf = requestAnimationFrame(update);
     };
     update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    const off = onScrollFrame(update);
+    window.addEventListener('resize', onResize);
     return () => {
       if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      off();
+      window.removeEventListener('resize', onResize);
     };
   }, [reduce]);
 

@@ -15,7 +15,11 @@ export function initSmoothScroll() {
     smoothWheel: true,
     wheelMultiplier: 0.95,
     touchMultiplier: 1,
-    syncTouch: false,
+    // Touch scrolling runs through Lenis too, so scroll-driven pieces (the flying logo, the films)
+    // move in the same frame as the page on iPhone instead of trailing the native scroll.
+    syncTouch: true,
+    syncTouchLerp: 0.085,
+    touchInertiaExponent: 1.7,
     autoRaf: true,
     autoToggle: true,
     anchors: true,
@@ -47,4 +51,28 @@ export function jumpTo(top: number) {
     return;
   }
   window.scrollTo({ top, behavior: 'instant' as ScrollBehavior });
+}
+
+/**
+ * Run `cb` on every scroll frame. With Lenis it fires inside Lenis's own animation frame, right after
+ * the page moves, so anything positioned from the scroll stays locked to it (no one-frame lag).
+ */
+export function onScrollFrame(cb: () => void): () => void {
+  initSmoothScroll(); // child effects can run before the app's own init
+  if (lenis) {
+    return lenis.on('scroll', cb);
+  }
+  let raf = 0;
+  const run = () => {
+    if (!raf)
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        cb();
+      });
+  };
+  window.addEventListener('scroll', run, { passive: true });
+  return () => {
+    if (raf) cancelAnimationFrame(raf);
+    window.removeEventListener('scroll', run);
+  };
 }
