@@ -889,7 +889,7 @@ function StoryFilm() {
 function StoryStatic() {
   return (
     <section id="services" aria-label="Our services" className="scroll-mt-24">
-      <div className="bg-night py-20 text-white">
+      <div className="bg-ink py-20 text-white">
         <div className="container-x">
           <p className="eyebrow eyebrow-light">Our services</p>
           <h2 className="mt-4 text-[32px] font-medium leading-none sm:text-[48px]">Everything your order needs. Under one roof.</h2>

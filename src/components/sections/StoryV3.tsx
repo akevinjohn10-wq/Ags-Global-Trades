@@ -1023,7 +1023,6 @@ function StoryFilm() {
       const u = clamp((-rect.top - skyA) / (skyB - skyA));
       const skyOn = -rect.top > skyA - 10 && -rect.top < skyB;
       set($('sky'), { display: skyOn ? '' : 'none' });
-      if (!skyOn) set($('sky'), { opacity: '1' });
       if (!skyOn) skyState.on = false;
       if (!skyOn) {
         set($('shipScene'), { visibility: '' });
@@ -1100,12 +1099,9 @@ function StoryFilm() {
         // once the next section is mostly uncovered, the plane slowly fades away instead of lingering over it
         const fadeOut = 1 - ease(clamp((wiped - 0.32) / 0.36));
         set($('planeLayer'), { opacity: (productOpen ? 0 : fadeOut).toFixed(3) });
-        // the clouds and sea that the wings haven't reached yet dissolve with it, so no hard edge is left behind
-        set($('sky'), { opacity: fadeOut.toFixed(3) });
-        set($('riseCloud'), { opacity: fadeOut.toFixed(3) });
         set(nextInner, { opacity: nx.toFixed(3), transform: `translate3d(0,${((1 - nx) * 30).toFixed(1)}px,0)` });
         if (wipeOn) {
-          g!.fillStyle = '#070E2E';
+          g!.fillStyle = PAPER;
           g!.fillRect(0, 0, vw, vh);
         }
         // and the ship's veil and moving-water layer stay out of the uncovered part
@@ -1189,7 +1185,7 @@ function StoryFilm() {
   }, []);
 
   return (
-    <section ref={sectionRef} id="services" aria-label="Our services" className="theme-light relative h-[1695vh] scroll-mt-24 bg-[#fbfbfb] md:h-[2070vh]">
+    <section ref={sectionRef} id="services" aria-label="Our services" className="relative h-[1695vh] scroll-mt-24 bg-[#fbfbfb] md:h-[2070vh]">
       <div className="sticky top-0 h-[100lvh] overflow-hidden">
         <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />
         <canvas ref={seaRef} aria-hidden="true" data-nav-tone="dark" className="absolute inset-0 h-full w-full" style={{ display: 'none' }} />
@@ -1339,8 +1335,8 @@ function StoryFilm() {
 /** Same content without motion, for visitors who prefer reduced motion. */
 function StoryStatic() {
   return (
-    <section id="services" aria-label="Our services" className="theme-light scroll-mt-24 bg-paper">
-      <div className="bg-night py-20 text-white">
+    <section id="services" aria-label="Our services" className="scroll-mt-24">
+      <div className="bg-ink py-20 text-white">
         <div className="container-x">
           <p className="eyebrow eyebrow-light">Our services</p>
           <h2 className="mt-4 text-[32px] font-medium leading-none sm:text-[48px]">Every order, packed and on its way.</h2>

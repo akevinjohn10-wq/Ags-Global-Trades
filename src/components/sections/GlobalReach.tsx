@@ -32,7 +32,7 @@ export default function GlobalReach() {
   };
 
   return (
-    <section id="network" className="theme-glow section-y scroll-mt-24 overflow-hidden bg-mist">
+    <section id="network" className="section-y scroll-mt-24 overflow-hidden bg-mist">
       <div className="container-x">
         <SectionHeading
           align="split"
@@ -71,7 +71,6 @@ export default function GlobalReach() {
             <div className="relative aspect-[2/1] sm:aspect-[2.45/1]">
               <MapDitherVeil>
               <DotMap
-                theme="dark"
                 ripple
                 hubs={allHubs}
                 controlsRef={controls}

@@ -37,7 +37,7 @@ export default function Statement() {
   const { ref, isInView } = useInView<HTMLDivElement>(0.3);
 
   return (
-    <section id="about" className="theme-glow relative scroll-mt-24 bg-paper pb-20 pt-10 sm:pb-28 lg:pb-36">
+    <section id="about" className="relative scroll-mt-24 bg-paper pb-20 pt-10 sm:pb-28 lg:pb-36">
       <div className="container-x grid gap-10 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-7">
           <Reveal>

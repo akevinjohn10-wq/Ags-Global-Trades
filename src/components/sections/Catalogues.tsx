@@ -29,8 +29,8 @@ function requestText(c: Catalogue) {
 function RequestOptions({ text, subject, onForm, tone = 'light' }: { text: string; subject: string; onForm: () => void; tone?: 'light' | 'dark' }) {
   const base =
     tone === 'dark'
-      ? 'border-white/15 text-white hover:border-white hover:bg-white hover:text-night'
-      : 'border-ink/15 text-ink hover:border-ink hover:bg-accent hover:text-white';
+      ? 'border-white/15 text-white hover:border-white hover:bg-white hover:text-ink'
+      : 'border-ink/15 text-ink hover:border-ink hover:bg-ink hover:text-white';
   const item = `flex items-center gap-3 rounded-md border px-4 py-3 text-[15px] lg:text-[16px] transition-colors duration-300 ${base}`;
   return (
     <div className="grid gap-2 sm:grid-cols-2">
@@ -116,7 +116,7 @@ function Viewer({ c, onClose }: { c: Catalogue; onClose: () => void }) {
           <span className="mono-caps hidden text-white/50 sm:inline">
             {locked ? `${c.pages} pages` : `Page ${page + 1} of ${SAMPLES} samples`}
           </span>
-          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close preview" className="flex h-10 w-10 items-center justify-center rounded-md border border-white/15 transition-colors hover:bg-white hover:text-night">
+          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close preview" className="flex h-10 w-10 items-center justify-center rounded-md border border-white/15 transition-colors hover:bg-white hover:text-ink">
             <X size={18} aria-hidden="true" />
           </button>
         </div>
@@ -132,7 +132,7 @@ function Viewer({ c, onClose }: { c: Catalogue; onClose: () => void }) {
           touchX.current = null;
         }}
       >
-        <button type="button" onClick={() => go(-1)} disabled={page === 0} aria-label="Previous page" className="absolute left-2 top-1/2 z-10 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 transition-colors hover:bg-white hover:text-night disabled:opacity-30 sm:left-5 sm:flex">
+        <button type="button" onClick={() => go(-1)} disabled={page === 0} aria-label="Previous page" className="absolute left-2 top-1/2 z-10 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 transition-colors hover:bg-white hover:text-ink disabled:opacity-30 sm:left-5 sm:flex">
           <ChevronLeft size={20} aria-hidden="true" />
         </button>
         <div className="relative flex h-full max-h-full w-full max-w-[1200px] items-center justify-center">
@@ -171,7 +171,7 @@ function Viewer({ c, onClose }: { c: Catalogue; onClose: () => void }) {
             </div>
           )}
         </div>
-        <button type="button" onClick={() => go(1)} disabled={page === total - 1} aria-label="Next page" className="absolute right-2 top-1/2 z-10 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 transition-colors hover:bg-white hover:text-night disabled:opacity-30 sm:right-5 sm:flex">
+        <button type="button" onClick={() => go(1)} disabled={page === total - 1} aria-label="Next page" className="absolute right-2 top-1/2 z-10 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 transition-colors hover:bg-white hover:text-ink disabled:opacity-30 sm:right-5 sm:flex">
           <ChevronRight size={20} aria-hidden="true" />
         </button>
       </div>
@@ -188,7 +188,7 @@ function Viewer({ c, onClose }: { c: Catalogue; onClose: () => void }) {
           >
             <img src={src(c.slug, i)} alt="" loading="lazy" className="cat-protect h-full w-full object-cover" {...guard} />
             {i === LOCKED && (
-              <span className="absolute inset-0 flex items-center justify-center bg-night/60">
+              <span className="absolute inset-0 flex items-center justify-center bg-ink/60">
                 <Lock size={15} aria-hidden="true" />
               </span>
             )}
@@ -277,7 +277,7 @@ export default function Catalogues() {
   const maxHeight = !layout ? undefined : folded ? layout.cut : animating ? layout.full : undefined;
 
   return (
-    <section ref={sectionRef} id="catalogues" className="theme-glow glow-alt section-y relative scroll-mt-24 bg-mist">
+    <section ref={sectionRef} id="catalogues" className="section-y relative scroll-mt-24 bg-mist">
       <div className="container-x">
         <SectionHeading
           align="split"
@@ -330,7 +330,7 @@ export default function Catalogues() {
                 </Reveal>
               ))}
               <Reveal as="li" delay={180}>
-                <div className="flex h-full flex-col justify-between rounded-md bg-night p-7 text-white">
+                <div className="flex h-full flex-col justify-between rounded-md bg-ink p-7 text-white">
                   <div>
                     <p className="eyebrow eyebrow-light">Need another range?</p>
                     <h3 className="mt-4 font-display text-[24px] font-medium leading-tight">We source far more than what is shown here.</h3>
@@ -362,7 +362,7 @@ export default function Catalogues() {
                 aria-expanded={expanded}
                 aria-controls="catalogue-list"
                 tabIndex={folded ? 0 : -1}
-                className="group relative inline-flex items-center gap-3 rounded-full bg-night px-7 py-4 text-[15px] font-medium text-white shadow-[0_18px_40px_-18px_rgba(10,22,64,0.6)] transition-transform duration-300 hover:-translate-y-0.5"
+                className="group relative inline-flex items-center gap-3 rounded-full bg-ink px-7 py-4 text-[15px] font-medium text-white shadow-[0_18px_40px_-18px_rgba(10,22,64,0.6)] transition-transform duration-300 hover:-translate-y-0.5"
               >
                 View all {catalogues.length} catalogues
                 <ChevronDown size={17} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-y-0.5" />
@@ -378,7 +378,7 @@ export default function Catalogues() {
               onClick={toggle}
               aria-expanded={expanded}
               aria-controls="catalogue-list"
-              className="group inline-flex items-center gap-3 rounded-full border border-ink/15 bg-paper px-6 py-3.5 text-[15px] font-medium text-ink transition-colors duration-300 hover:border-ink hover:bg-accent hover:text-white"
+              className="group inline-flex items-center gap-3 rounded-full border border-ink/15 bg-paper px-6 py-3.5 text-[15px] font-medium text-ink transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-white"
             >
               Show fewer catalogues
               <ChevronDown size={17} aria-hidden="true" className="rotate-180" />

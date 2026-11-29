@@ -3,7 +3,7 @@ import { RotateCcw, X } from 'lucide-react';
 import SpecularButton from '@/components/ui/SpecularButton';
 import { scrollToTarget } from '@/lib/smoothScroll';
 import Globe from '@/components/ui/Globe';
-import ShinyText from '@/components/ui/ShinyText';
+import SplitText from '@/components/ui/SplitText';
 import SideRays from '@/components/ui/SideRays';
 import Particles from '@/components/ui/Particles';
 import { corridors, globeRegions, homeHub, type Hub } from '@/data/globe';
@@ -179,25 +179,14 @@ export default function Hero() {
           ref={copyRef}
           className="container-x pointer-events-none relative z-10 flex h-full flex-col justify-start pb-10 pt-32 lg:justify-center lg:pb-0 lg:pt-24"
         >
-          <h1
-            aria-label="Sourced. Checked. Delivered."
-            className={`font-apple text-[10.5vw] font-semibold leading-[1.04] tracking-[-0.01em] transition-all duration-1000 ease-expo sm:text-[7vw] lg:text-[3.8vw] 2xl:text-[72px] ${entered ? 'translate-y-0 opacity-100' : 'translate-y-5 opacity-0'}`}
-          >
-            {['Sourced.', 'Checked.', 'Delivered.'].map((w, i) => (
-              <span key={w} aria-hidden="true" className="block">
-                <ShinyText
-                  text={w}
-                  color={i === 2 ? '#9DB0E8' : '#b5b5b5'}
-                  shineColor="#ffffff"
-                  speed={2}
-                  delay={i * 0.18}
-                  shineWidth={40}
-                  softness={0.8}
-                  trigger="loop"
-                />
-              </span>
-            ))}
-          </h1>
+          <SplitText
+            as="h1"
+            play={entered}
+            delay={150}
+            stagger={110}
+            text={'Sourced.\nChecked.\nDelivered.'}
+            className="sheen font-apple text-[10.5vw] font-semibold leading-[1.04] tracking-[-0.01em] sm:text-[7vw] lg:text-[3.8vw] 2xl:text-[72px] [&_.block:last-child]:text-sky"
+          />
           <div className={`mt-7 max-w-md transition-all delay-700 duration-1000 ease-expo ${entered ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`}>
             <p className="font-apple-text text-[16px] font-light leading-[1.55] tracking-[-0.01em] text-white/75 sm:text-[18px]">
               Tell us the product and the quantity. We find verified suppliers, check the goods and ship them to your door.
@@ -270,7 +259,7 @@ export default function Hero() {
               aria-label={label}
               title={label}
               onClick={run}
-              className={`flex h-9 w-9 items-center justify-center text-white/80 transition-colors hover:bg-white hover:text-night ${i ? 'border-t border-white/15' : ''}`}
+              className={`flex h-9 w-9 items-center justify-center text-white/80 transition-colors hover:bg-white hover:text-ink ${i ? 'border-t border-white/15' : ''}`}
             >
               <Icon size={16} strokeWidth={1.75} />
             </button>
@@ -295,7 +284,7 @@ export default function Hero() {
                 type="button"
                 aria-label="Close"
                 onClick={closePin}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-white/15 text-white/70 transition-colors hover:bg-white hover:text-night"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-white/15 text-white/70 transition-colors hover:bg-white hover:text-ink"
               >
                 <X size={16} strokeWidth={1.75} />
               </button>
@@ -317,7 +306,7 @@ export default function Hero() {
           ref={skyRef}
           aria-hidden="true"
           style={{ opacity: 0, transform: 'translate(-50%, -50%) scale(0.02)' }}
-          className="pointer-events-none absolute left-1/2 top-1/2 z-20 h-[260vmax] w-[260vmax] rounded-full will-change-transform bg-[radial-gradient(circle,#070E2E_0%,#070E2E_34%,#0C1742_42%,rgba(35,64,142,0.55)_54%,rgba(35,64,142,0)_68%)]"
+          className="pointer-events-none absolute left-1/2 top-1/2 z-20 h-[260vmax] w-[260vmax] rounded-full will-change-transform bg-[radial-gradient(circle,#FFFFFF_0%,#FFFFFF_34%,#FFF3E4_40%,#D3DAEE_46%,rgba(93,120,194,0.55)_56%,rgba(35,64,142,0)_68%)]"
         />
       </div>
     </section>

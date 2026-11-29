@@ -592,7 +592,7 @@ html.brand-cursor select {
 .cat-fold {
   cursor: pointer;
   isolation: isolate;
-  background: linear-gradient(180deg, rgba(9,19,58,0) 0%, rgba(9,19,58,0.55) 35%, rgba(9,19,58,0.92) 70%, #09133A 100%);
+  background: linear-gradient(180deg, rgba(236,240,248,0) 0%, rgba(236,240,248,0.55) 35%, rgba(236,240,248,0.92) 70%, #ECF0F8 100%);
 }
 .cat-fold::before {
   content: "";
@@ -646,51 +646,4 @@ html.brand-cursor select {
 }
 .font-apple-text {
   font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-}
-
-/* ===== Theme: deep navy with soft gradients (default) / light (inside .theme-light) ===== */
-:root {
-  --c-paper: 7 14 46;      /* #070E2E */
-  --c-mist: 12 23 66;      /* #0C1742 */
-  --c-haze: 20 34 88;
-  --c-line: 38 56 112;
-  --c-ink: 236 240 250;
-  --c-ink2: 205 214 238;
-  --c-muted: 160 174 214;
-  --c-soft: 140 154 196;
-  --c-accent: 96 128 226;  /* #6080E2 */
-  --c-accent2: 143 176 255; /* #8FB0FF */
-}
-.theme-light {
-  --c-paper: 255 255 255;
-  --c-mist: 236 240 248;
-  --c-haze: 225 231 244;
-  --c-line: 220 225 235;
-  --c-ink: 27 30 36;
-  --c-ink2: 46 51 61;
-  --c-muted: 98 103 122;
-  --c-soft: 107 114 133;
-  --c-accent: 35 64 142;
-  --c-accent2: 62 91 176;
-}
-html, body { background-color: #070E2E; color-scheme: dark; }
-/* elegant gradient washes on the dark sections */
-.theme-glow { position: relative; isolation: isolate; }
-.theme-glow::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(60% 45% at 12% 0%, rgba(62, 91, 176, 0.28), transparent 70%),
-    radial-gradient(55% 40% at 95% 30%, rgba(35, 64, 142, 0.32), transparent 70%),
-    radial-gradient(70% 50% at 50% 110%, rgba(127, 155, 234, 0.12), transparent 70%),
-    linear-gradient(180deg, #070E2E 0%, #081236 55%, #070E2E 100%);
-}
-.theme-glow.glow-alt::before {
-  background:
-    radial-gradient(55% 45% at 88% 0%, rgba(62, 91, 176, 0.3), transparent 70%),
-    radial-gradient(60% 45% at 0% 70%, rgba(35, 64, 142, 0.3), transparent 70%),
-    linear-gradient(180deg, #081236 0%, #0A1640 60%, #081236 100%);
 }

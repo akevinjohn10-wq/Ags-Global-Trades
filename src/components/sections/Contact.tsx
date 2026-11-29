@@ -16,7 +16,7 @@ export default function Contact() {
   ];
 
   return (
-    <section id="contact" className="theme-glow section-y scroll-mt-24 bg-mist">
+    <section id="contact" className="section-y scroll-mt-24 bg-mist">
       <div className="container-x grid gap-14 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-5">
           <SectionHeading

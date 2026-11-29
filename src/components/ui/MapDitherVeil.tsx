@@ -202,8 +202,7 @@ void main() {
   float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
   // how much ink this spot needs: clean paper stays paper, the pale map dots get a clear print,
   // and the deep blue labels and routes go solid
-  float paperLum = dot(uPaper, vec3(0.2126, 0.7152, 0.0722));
-  float inkAmount = clamp(abs(lum - paperLum) * uContrast + uBrightness, 0.0, 1.0);
+  float inkAmount = clamp((1.0 - lum) * uContrast + uBrightness, 0.0, 1.0);
   float graded = 1.0 - inkAmount;
   float t = uPattern == 1 ? blueNoise(cell) : bayer(cell);
   float steps = max(uLevels - 1.0, 1.0);
@@ -233,14 +232,14 @@ export default function MapDitherVeil({
   pattern = 'noise',
   pixelSize = 1,
   levels = 2,
-  inkColor = '#A9BCFF',
-  paperColor = '#070E2E',
+  inkColor = '#23408E',
+  paperColor = '#FFFFFF',
   contrast = 3.4,
   brightness = 0,
   revealRadius = 190,
   softness = 0.6,
   linger = 1,
-  rimColor = '#3E5BB0',
+  rimColor = '#7F9BEA',
   rim = 0.18,
   clickBurst = true,
   className = '',

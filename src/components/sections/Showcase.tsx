@@ -149,10 +149,10 @@ function Marquee({ slides, push }: { slides: Slide[]; push: React.MutableRefObje
     <div className="relative overflow-hidden py-4">
       {/* curved white masks, top and bottom */}
       <svg aria-hidden="true" viewBox="0 0 1440 100" preserveAspectRatio="none" className="pointer-events-none absolute left-0 right-0 top-0 z-10 h-[60px] w-full sm:h-[90px]">
-        <path d="M0 0H1440V50C1440 50 1200 100 720 100C240 100 0 50 0 50V0Z" fill="#070E2E" />
+        <path d="M0 0H1440V50C1440 50 1200 100 720 100C240 100 0 50 0 50V0Z" fill="#FFFFFF" />
       </svg>
       <svg aria-hidden="true" viewBox="0 0 1440 100" preserveAspectRatio="none" className="pointer-events-none absolute bottom-0 left-0 right-0 z-10 h-[60px] w-full sm:h-[90px]">
-        <path d="M0 100H1440V50C1440 50 1200 0 720 0C240 0 0 50 0 50V100Z" fill="#070E2E" />
+        <path d="M0 100H1440V50C1440 50 1200 0 720 0C240 0 0 50 0 50V100Z" fill="#FFFFFF" />
       </svg>
       <div
         ref={trackRef}
@@ -259,10 +259,11 @@ export default function Showcase() {
             onClick={() => go((index + 1) % CATEGORIES.length)}
             className="group inline-flex items-center gap-3 rounded-full border border-ink/15 bg-paper py-2.5 pl-5 pr-2.5 text-[15px] text-ink transition-colors hover:border-ink"
           >
+            <span className="text-muted">Swipe for next</span>
             <span className="font-medium">
               {next.title} {next.accent.replace('.', '')}
             </span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-night text-white transition-transform duration-300 group-hover:translate-x-0.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-white transition-transform duration-300 group-hover:translate-x-0.5">
               <ArrowRight size={16} strokeWidth={1.75} />
             </span>
           </button>

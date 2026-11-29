@@ -36,7 +36,7 @@ export default function Faq() {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="theme-glow glow-alt section-y scroll-mt-24 bg-paper">
+    <section id="faq" className="section-y scroll-mt-24 bg-paper">
       <div className="container-x grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <Reveal>
