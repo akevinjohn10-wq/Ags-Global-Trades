@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { RotateCcw, X } from 'lucide-react';
+import Button from '@/components/ui/Button';
 import Globe from '@/components/ui/Globe';
 import SplitText from '@/components/ui/SplitText';
+import SideRays from '@/components/ui/SideRays';
 import { corridors, globeRegions, homeHub, type Hub } from '@/data/globe';
 import type { GlobeHandle } from '@/lib/globeEngine';
 import { onReady } from '@/lib/ready';
@@ -19,6 +21,7 @@ export default function Hero() {
   const mapRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
   const skyRef = useRef<HTMLDivElement>(null);
+  const raysRef = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(false);
   const [stage, setStage] = useState(0);
   const [pinned, setPinned] = useState<Hub | null>(null);
@@ -60,6 +63,7 @@ export default function Hero() {
         copyRef.current.style.filter = c > 0.001 ? `blur(${(c * 6).toFixed(2)}px)` : '';
         copyRef.current.style.visibility = c >= 0.999 ? 'hidden' : '';
       }
+      if (raysRef.current) raysRef.current.style.opacity = String(Math.max(0, 1 - d / 0.5));
       // 2) after the zoom settles, a glow opens out from Delhi into the white page below
       if (skyRef.current) {
         const g = Math.min(1, Math.max(0, (d - 0.66) / 0.34));
@@ -89,16 +93,14 @@ export default function Hero() {
         <div
           className={`absolute inset-0 transition-opacity duration-[1400ms] ${entered ? 'opacity-100' : 'opacity-0'} ${wide ? '' : 'pointer-events-none'}`}
         >
-          <div ref={mapRef} className="h-full w-full origin-[50%_50%] will-change-transform">
+          <div ref={mapRef} className="h-full w-full origin-[66%_50%] will-change-transform">
             {entered && (
               <Globe
                 home={homeHub}
                 hubs={globeRegions}
                 interactive={wide}
                 reduce={reduce}
-                centerX={0.5}
-                centerY={-0.06}
-                radius={0.58}
+                centerX={0.66}
                 controlsRef={controls}
                 onSelect={(h) => setPinned(h as Hub | null)}
                 label="Interactive globe with routes from New Delhi to Asia, Europe, Africa and America"
@@ -106,27 +108,61 @@ export default function Hero() {
             )}
           </div>
         </div>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden bg-[radial-gradient(ellipse_46%_34%_at_50%_40%,rgba(5,10,34,0.7)_0%,rgba(5,10,34,0.35)_55%,transparent_80%)] lg:block" />
+        {/* React Bits Side Rays: soft beams of light in the AGS blues, leaning toward the cursor */}
+        <div
+          ref={raysRef}
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 z-[5] mix-blend-screen transition-opacity duration-[1400ms] ${entered ? '' : 'opacity-0'}`}
+        >
+          {entered && (
+            <SideRays
+              rayColor1="#A9BCFF"
+              rayColor2="#3E5BB0"
+              blend={0.55}
+              origin="top-right"
+              speed={1.6}
+              intensity={wide ? 2.6 : 1.5}
+              spread={2.8}
+              density={5}
+              sharpness={0.45}
+              falloff={1.1}
+              glow={1.3}
+              dust={0.25}
+              followMouse={wide}
+              mouseInfluence={0.4}
+              maxDevicePixelRatio={1.5}
+            />
+          )}
+        </div>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 hidden w-[44%] bg-gradient-to-r from-space via-space/70 to-transparent lg:block" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-space via-space/70 to-transparent lg:hidden" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-space to-transparent" />
 
         {/* Copy */}
         <div
           ref={copyRef}
-          className="container-x pointer-events-none relative z-10 flex h-full flex-col items-center justify-start pb-10 pt-28 text-center sm:pt-32 lg:pt-[22vh]"
+          className="container-x pointer-events-none relative z-10 flex h-full flex-col justify-start pb-10 pt-32 lg:justify-center lg:pb-0 lg:pt-24"
         >
           <SplitText
             as="h1"
             play={entered}
             delay={150}
             stagger={110}
-            text={'Sourced. Checked.\nDelivered.'}
-            className="sheen font-apple text-[40px] font-semibold leading-[1.07] tracking-[-0.005em] sm:text-[48px] lg:text-[56px] 2xl:text-[64px] [&_.block:last-child]:text-sky"
+            text={'Sourced.\nChecked.\nDelivered.'}
+            className="sheen font-apple text-[13vw] font-semibold leading-[1.02] tracking-[-0.01em] sm:text-[9vw] lg:text-[5vw] 2xl:text-[96px] [&_.block:last-child]:text-sky"
           />
-          <div className={`mt-5 flex max-w-[34rem] flex-col items-center transition-all delay-700 duration-1000 ease-expo ${entered ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`}>
-            <p className="font-apple-text text-[16px] font-light leading-[1.5] tracking-[-0.01em] text-white/70 sm:text-[19px]">
+          <div className={`mt-7 max-w-md transition-all delay-700 duration-1000 ease-expo ${entered ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`}>
+            <p className="font-apple-text text-[16px] font-light leading-[1.55] tracking-[-0.01em] text-white/75 sm:text-[18px]">
               Tell us the product and the quantity. We find verified suppliers, check the goods and ship them to your door.
             </p>
+            <div className="pointer-events-auto mt-8 flex flex-wrap gap-3">
+              <Button href="#contact" variant="light">
+                Request a quote
+              </Button>
+              <Button href="#catalogue" variant="outline-light">
+                What we source
+              </Button>
+            </div>
           </div>
         </div>
 
