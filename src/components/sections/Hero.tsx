@@ -154,7 +154,7 @@ export default function Hero() {
               rayColor1="#A9BCFF"
               rayColor2="#3E5BB0"
               blend={0.55}
-              origin="top-right"
+              origin="top-left"
               speed={1.6}
               intensity={wide ? 2.6 : 1.5}
               spread={2.8}
