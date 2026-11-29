@@ -58,7 +58,6 @@ const CATEGORIES: Category[] = [
     slides: [
       { src: I('granite-blue-pearl'), title: 'Blue Pearl', line: 'Silver sparkle, polished surface.' },
       { src: I('granite-tan-brown'), title: 'Tan Brown', line: 'Deep red-brown, rich red crystals.' },
-      { src: I('granite-tan-close'), title: 'Tan Brown close-up', line: 'The crystal pattern up close.' },
       { src: I('granite-sapphire'), title: 'Sapphire Blue', line: 'Dark with blue sapphire flecks.' },
       { src: I('granite-black'), title: 'Black', line: 'Deep, even black granite.' },
       { src: I('granite-black-close'), title: 'Black close-up', line: 'Fine, even grain.' },

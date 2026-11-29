@@ -1030,7 +1030,8 @@ function StoryFilm() {
       }
       if (!nextInner) nextInner = document.querySelector<HTMLElement>('#catalogue > .container-x');
       if (!skyOn) set(nextInner, { opacity: '', transform: '' });
-      set($('planeLayer'), { opacity: productOpen ? '0' : '1', display: skyOn ? '' : 'none' });
+      set($('planeLayer'), { display: skyOn ? '' : 'none' });
+      if (!skyOn) set($('planeLayer'), { opacity: '1' });
       if (skyOn && sg) {
         // the same frame of the clip, full screen, on the fixed layer
         skyState.on = true;
@@ -1095,6 +1096,9 @@ function StoryFilm() {
         set($('riseCloud'), { display: rise > 0 ? '' : 'none', transform: `translate3d(0,${lerp(vh + 20, -0.75 * vh, rise).toFixed(1)}px,0)` });
         // the next section's content waits until the plane has wiped about 70% of the way, then comes in
         const nx = clamp((wiped - 0.62) / 0.16);
+        // once the next section is mostly uncovered, the plane slowly fades away instead of lingering over it
+        const fadeOut = 1 - ease(clamp((wiped - 0.55) / 0.35));
+        set($('planeLayer'), { opacity: (productOpen ? 0 : fadeOut).toFixed(3) });
         set(nextInner, { opacity: nx.toFixed(3), transform: `translate3d(0,${((1 - nx) * 30).toFixed(1)}px,0)` });
         if (wipeOn) {
           g!.fillStyle = PAPER;
