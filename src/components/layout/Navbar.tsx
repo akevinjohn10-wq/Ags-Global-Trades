@@ -8,7 +8,14 @@ import { contactDetails, navLinks } from '@/data/siteContent';
 import Scramble from '@/components/ui/Scramble';
 import TopBlur from '@/components/layout/TopBlur';
 
-/** Is the page right under the header dark or light? Reads the first solid background under a few points. */
+const MEDIA = new Set(['IMG', 'VIDEO', 'CANVAS', 'svg', 'SVG', 'PICTURE']);
+
+/**
+ * Is the page right under the header dark or light? Looks at three points just under the bar and
+ * reads the first solid section background there. Pictures, videos and canvases moving through
+ * (the plane, the forklift) are looked through, so they can't make the bar flick; a layer can
+ * state its own tone with data-nav-tone (the sea does).
+ */
 function toneUnderHeader(header: HTMLElement | null): 'dark' | 'light' {
   let dark = 0;
   let light = 0;
@@ -17,15 +24,22 @@ function toneUnderHeader(header: HTMLElement | null): 'dark' | 'light' {
     let found: 'dark' | 'light' | null = null;
     for (const start of stack) {
       if (header && header.contains(start)) continue;
+      const forced = (start as HTMLElement).dataset?.navTone;
+      if (forced === 'dark' || forced === 'light') {
+        found = forced;
+        break;
+      }
+      if (MEDIA.has(start.tagName) || start.closest('svg')) continue;
       for (let el: Element | null = start; el && !found; el = el.parentElement) {
-        const forced = (el as HTMLElement).dataset?.navTone;
-        if (forced === 'dark' || forced === 'light') found = forced;
-        else {
-          const m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
-          if (m && (m[3] === undefined || Number(m[3]) > 0.5)) {
-            const [r, g, b] = m.slice(0, 3).map((v) => Number(v) / 255);
-            found = 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.5 ? 'dark' : 'light';
-          }
+        const own = (el as HTMLElement).dataset?.navTone;
+        if (own === 'dark' || own === 'light') {
+          found = own;
+          break;
+        }
+        const m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
+        if (m && (m[3] === undefined || Number(m[3]) > 0.5)) {
+          const [r, g, b] = m.slice(0, 3).map((v) => Number(v) / 255);
+          found = 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.5 ? 'dark' : 'light';
         }
       }
       if (found) break;
@@ -44,26 +58,38 @@ export default function Navbar() {
 
   useEffect(() => {
     // The header stays put (transparent over the page, like ClearPath); only its colour follows
-    // the section underneath. Checked at most every ~120ms while scrolling.
-    let frame = 0;
-    let last = 0;
-    const update = () => {
-      frame = 0;
-      last = performance.now();
-      setTone(toneUnderHeader(headerRef.current));
+    // the section underneath. A new colour has to hold for a moment before the bar switches, so
+    // it never flickers while things move past under it.
+    let timer = 0;
+    let seen: 'dark' | 'light' = 'dark';
+    let since = 0;
+    let current: 'dark' | 'light' = 'dark';
+    const check = () => {
+      timer = 0;
+      const t = toneUnderHeader(headerRef.current);
+      const now = performance.now();
+      if (t !== seen) {
+        seen = t;
+        since = now;
+      }
+      if (t !== current && now - since >= 220) {
+        current = t;
+        setTone(t);
+      } else if (t !== current) {
+        timer = window.setTimeout(check, 240);
+      }
     };
     const onScroll = () => {
-      if (frame) return;
-      const wait = Math.max(0, 120 - (performance.now() - last));
-      frame = window.setTimeout(() => requestAnimationFrame(update), wait);
+      if (!timer) timer = window.setTimeout(check, 90);
     };
-    update();
+    current = seen = toneUnderHeader(headerRef.current);
+    setTone(current);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
-      if (frame) clearTimeout(frame);
+      if (timer) clearTimeout(timer);
     };
   }, []);
 
@@ -95,7 +121,7 @@ export default function Navbar() {
         <div className="bg-transparent">
           <nav
             aria-label="Primary"
-            className={`mx-auto flex h-11 max-w-[1024px] items-center justify-end px-4 md:justify-between md:pl-[max(22px,calc(170px_-_(100vw_-_1024px)/2))] text-[14px] leading-none tracking-[-0.01em] antialiased transition-colors duration-500 sm:px-[22px] ${tone === 'light' && !open ? 'text-[#1d1d1f]' : 'text-[#e8e8ed]'}`}
+            className={`mx-auto flex h-11 max-w-[1024px] items-center justify-end px-4 md:justify-between md:pl-[max(22px,calc(170px_-_(100vw_-_1024px)/2))] text-[14px] leading-none tracking-[-0.01em] antialiased transition-colors duration-700 ease-out sm:px-[22px] ${tone === 'light' && !open ? 'text-[#1d1d1f]' : 'text-[#e8e8ed]'}`}
             style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif' }}
           >
             {navLinks.slice(1).map((link) => (

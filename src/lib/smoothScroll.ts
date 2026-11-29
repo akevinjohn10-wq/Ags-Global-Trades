@@ -2,8 +2,8 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 
 /**
- * Smooth page scrolling (Lenis), tuned like the ClearPath template: lerp 0.1, smooth wheel,
- * touch left native. Stops itself while something sets overflow:hidden on <html> (menu, modals).
+ * Smooth page scrolling (Lenis), in the spirit of the ClearPath template but a touch silkier:
+ * a lower lerp for a longer, liquid glide, smooth wheel, touch left native. Stops itself while something sets overflow:hidden on <html> (menu, modals).
  */
 let lenis: Lenis | null = null;
 
@@ -11,9 +11,9 @@ export function initSmoothScroll() {
   if (lenis || typeof window === 'undefined') return lenis;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
   lenis = new Lenis({
-    lerp: 0.1,
+    lerp: 0.075,
     smoothWheel: true,
-    wheelMultiplier: 1,
+    wheelMultiplier: 0.95,
     touchMultiplier: 1,
     syncTouch: false,
     autoRaf: true,
