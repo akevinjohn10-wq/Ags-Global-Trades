@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Reveal from '@/components/ui/Reveal';
+import FounderCards from '@/components/ui/FounderCards';
 import ScrubText from '@/components/ui/ScrubText';
 import { useInView } from '@/hooks/useInView';
 import { leaders as LEADERS, productCategories, services } from '@/data/siteContent';
@@ -78,6 +79,7 @@ export default function Statement() {
                 </li>
               ))}
             </ul>
+            <FounderCards />
           </Reveal>
         </div>
 
