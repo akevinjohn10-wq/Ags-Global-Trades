@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { RotateCcw, X } from 'lucide-react';
-import Button from '@/components/ui/Button';
 import Globe from '@/components/ui/Globe';
 import SplitText from '@/components/ui/SplitText';
 import { corridors, globeRegions, homeHub, type Hub } from '@/data/globe';
@@ -124,14 +123,6 @@ export default function Hero() {
             <p className="font-apple-text text-[16px] font-light leading-[1.5] tracking-[-0.01em] text-white/70 sm:text-[19px]">
               Tell us the product and the quantity. We find verified suppliers, check the goods and ship them to your door.
             </p>
-            <div className="pointer-events-auto mt-8 flex flex-wrap justify-center gap-3">
-              <Button href="#contact" variant="light">
-                Request a quote
-              </Button>
-              <Button href="#catalogue" variant="outline-light">
-                What we source
-              </Button>
-            </div>
           </div>
         </div>
 
