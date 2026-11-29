@@ -86,14 +86,16 @@ export default function Hero() {
         <div
           className={`absolute inset-0 transition-opacity duration-[1400ms] ${entered ? 'opacity-100' : 'opacity-0'} ${wide ? '' : 'pointer-events-none'}`}
         >
-          <div ref={mapRef} className="h-full w-full origin-[66%_50%] will-change-transform">
+          <div ref={mapRef} className="h-full w-full origin-[55%_50%] will-change-transform">
             {entered && (
               <Globe
                 home={homeHub}
                 hubs={globeRegions}
                 interactive={wide}
                 reduce={reduce}
-                centerX={0.66}
+                centerX={0.55}
+                centerY={0.12}
+                radius={0.47}
                 controlsRef={controls}
                 onSelect={(h) => setPinned(h as Hub | null)}
                 label="Interactive globe with routes from New Delhi to Asia, Europe, Africa and America"
@@ -101,14 +103,14 @@ export default function Hero() {
             )}
           </div>
         </div>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 hidden w-[44%] bg-gradient-to-r from-space via-space/70 to-transparent lg:block" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden bg-[radial-gradient(ellipse_62%_58%_at_12%_92%,rgba(5,10,34,0.92)_0%,rgba(5,10,34,0.6)_45%,transparent_75%)] lg:block" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-space via-space/70 to-transparent lg:hidden" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-space to-transparent" />
 
         {/* Copy */}
         <div
           ref={copyRef}
-          className="container-x pointer-events-none relative z-10 flex h-full flex-col justify-start pb-10 pt-32 lg:justify-center lg:pb-0 lg:pt-24"
+          className="container-x pointer-events-none relative z-10 flex h-full flex-col justify-start pb-10 pt-32 lg:justify-end lg:pb-28 lg:pt-24 [@media(max-height:860px)]:lg:pb-14"
         >
           <div className={`transition-all duration-1000 ease-expo ${entered ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}>
             <p className="eyebrow eyebrow-light">Sourcing &amp; supply</p>
@@ -119,9 +121,9 @@ export default function Hero() {
             delay={150}
             stagger={110}
             text={'Sourced.\nChecked.\nDelivered.'}
-            className="sheen mt-5 text-[15vw] font-medium leading-[0.92] sm:text-[11vw] lg:text-[7.6vw] 2xl:text-[124px] [&_.block:last-child]:text-sky"
+            className="sheen mt-5 text-[15vw] font-medium leading-[0.92] sm:text-[11vw] lg:text-[4.6vw] 2xl:text-[88px] [&_.block:last-child]:text-sky"
           />
-          <div className={`mt-7 max-w-md transition-all delay-700 duration-1000 ease-expo ${entered ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`}>
+          <div className={`mt-6 max-w-md transition-all delay-700 duration-1000 ease-expo ${entered ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`}>
             <p className="text-[16px] leading-[1.65] text-white/75 sm:text-[18px]">
               Tell us the product and the quantity. We find verified suppliers, check the goods and ship them to your door.
             </p>

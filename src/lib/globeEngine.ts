@@ -16,10 +16,14 @@ export interface GlobeOptions {
   reduce?: boolean;
   /** Horizontal position of the globe on wide screens, 0-1 of the container width */
   centerX?: number;
+  /** Vertical position of the globe centre on wide screens, 0-1 of the container height from the bottom */
+  centerY?: number;
+  /** Globe radius on wide screens, as a share of the container height */
+  radius?: number;
 }
 
 export function createGlobe(root: HTMLElement, opts: GlobeOptions): GlobeHandle | null {
-const { home: HOME, hubs: HUBS, onSelect, interactive = true, reduce = false, centerX = 0.66 } = opts;
+const { home: HOME, hubs: HUBS, onSelect, interactive = true, reduce = false, centerX = 0.66, centerY = 0.5, radius = 0.41 } = opts;
 
 
 const stage = root;
@@ -325,7 +329,7 @@ const ro = new ResizeObserver(() => resize()); ro.observe(root); resize();
 function camera() {
   const k = ease(clamp(S.intro, 0, 1));
   // globe radius as a share of the screen height, then the camera distance that gives it
-  const R = mobile ? 0.62 * W / H : 0.41;
+  const R = mobile ? 0.62 * W / H : radius;
   const dz = ease(dive);
   // scroll dive: camera flies in toward New Delhi and the globe slides to the centre
   const dist = lerp(lerp(1.16, Math.sqrt(Math.pow(1.9 / R, 2) + 1), k), 2.35, dz);
@@ -335,7 +339,7 @@ function camera() {
   const sun = norm(slerp(SUN0, SUN1, k));
   // screen placement of the globe: right of centre on desktop, low centre on phones
   const cx = lerp(mobile ? 0.5 : lerp(0.5, centerX, k), 0.5, dz);
-  const cyy = lerp(mobile ? lerp(0.5, 0.25 - R, k) : 0.5, 0.5, dz);
+  const cyy = lerp(mobile ? lerp(0.5, 0.25 - R, k) : lerp(0.5, centerY, k), 0.5, dz);
   return { cam, target, sun, cx, cy: cyy, k, dz };
 }
 
