@@ -7,7 +7,7 @@ const CARDS = [
     key: 'aditya',
     tone: 'light' as const,
     name: 'Aditya Dey',
-    role: 'Founder & Director',
+    role: 'Founder',
     phone: '+91 90131 65871',
     address: 'RZC 57A Mahavir Enclave, New Delhi 110045',
   },
@@ -40,7 +40,12 @@ export default function FounderCards() {
             height="auto"
             radius={18}
           >
-            {c.tone === 'navy' && <img src="/images/cards/world-dots.webp" alt="" aria-hidden="true" className="founder-card__map" />}
+            <img
+              src={c.tone === 'navy' ? '/images/cards/world-dots.webp' : '/images/cards/world-dots-navy.webp'}
+              alt=""
+              aria-hidden="true"
+              className="founder-card__map"
+            />
             <img
               src={c.tone === 'light' ? '/images/cards/logo-navy.png' : '/images/cards/logo-white.png'}
               alt="AGS Global Trade"

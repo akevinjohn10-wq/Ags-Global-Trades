@@ -31,6 +31,9 @@
   opacity: 0.32;
   pointer-events: none;
 }
+.founder-card--light .founder-card__map {
+  opacity: 0.26;
+}
 .founder-card__logo {
   position: relative;
   width: 30%;
