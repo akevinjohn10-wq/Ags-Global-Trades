@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { RotateCcw, X } from 'lucide-react';
-import Button from '@/components/ui/Button';
+import SpecularButton from '@/components/ui/SpecularButton';
+import { scrollToTarget } from '@/lib/smoothScroll';
 import Globe from '@/components/ui/Globe';
 import SplitText from '@/components/ui/SplitText';
 import SideRays from '@/components/ui/SideRays';
@@ -190,13 +191,30 @@ export default function Hero() {
             <p className="font-apple-text text-[16px] font-light leading-[1.55] tracking-[-0.01em] text-white/75 sm:text-[18px]">
               Tell us the product and the quantity. We find verified suppliers, check the goods and ship them to your door.
             </p>
-            <div className="pointer-events-auto mt-8 flex flex-wrap gap-3">
-              <Button href="#contact" variant="light">
-                Request a quote
-              </Button>
-              <Button href="#catalogue" variant="outline-light">
+            <div className="pointer-events-auto mt-8">
+              <SpecularButton
+                size="lg"
+                radius={18}
+                tint="#ffffff"
+                tintOpacity={0.04}
+                textColor="#f5f5f5"
+                lineColor="#ffffff"
+                baseColor="#525252"
+                intensity={1}
+                idleIntensity={0.35}
+                shineSize={10}
+                shineFade={34}
+                thickness={1.2}
+                glow={1}
+                followMouse
+                proximity={250}
+                onClick={() => {
+                  const el = document.getElementById('catalogue');
+                  if (el) scrollToTarget(el);
+                }}
+              >
                 What we source
-              </Button>
+              </SpecularButton>
             </div>
           </div>
         </div>

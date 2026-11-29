@@ -1097,7 +1097,7 @@ function StoryFilm() {
         // the next section's content waits until the plane has wiped about 70% of the way, then comes in
         const nx = clamp((wiped - 0.62) / 0.16);
         // once the next section is mostly uncovered, the plane slowly fades away instead of lingering over it
-        const fadeOut = 1 - ease(clamp((wiped - 0.55) / 0.35));
+        const fadeOut = 1 - ease(clamp((wiped - 0.32) / 0.36));
         set($('planeLayer'), { opacity: (productOpen ? 0 : fadeOut).toFixed(3) });
         set(nextInner, { opacity: nx.toFixed(3), transform: `translate3d(0,${((1 - nx) * 30).toFixed(1)}px,0)` });
         if (wipeOn) {
@@ -1319,7 +1319,7 @@ function StoryFilm() {
         <img ref={r('cloudB')} src={V('cloud-2.webp')} alt="" className="absolute inset-0 h-full w-full object-cover opacity-0 will-change-transform" style={{ WebkitMaskImage: SIDE_MASK, maskImage: SIDE_MASK }} />
       </div>
       {/* the plane flies over everything: the old scene and then the next section */}
-      <div ref={r('planeLayer')} aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[31] h-[100lvh] overflow-hidden transition-opacity duration-500" style={{ display: 'none' }}>
+      <div ref={r('planeLayer')} aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[31] h-[100lvh] overflow-hidden" style={{ display: 'none' }}>
         <img
           ref={r('plane')}
           src={V('plane-sh.webp')}
