@@ -27,7 +27,7 @@ export default function LegalModal({ doc, onClose }: LegalModalProps) {
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/60 backdrop-blur-sm p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-night/60 backdrop-blur-sm p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
@@ -47,7 +47,7 @@ export default function LegalModal({ doc, onClose }: LegalModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="rounded-md border border-line p-2 text-muted transition-colors hover:border-ink hover:bg-ink hover:text-white"
+            className="rounded-md border border-line p-2 text-muted transition-colors hover:border-ink hover:bg-accent hover:text-white"
           >
             <X size={18} aria-hidden="true" />
           </button>

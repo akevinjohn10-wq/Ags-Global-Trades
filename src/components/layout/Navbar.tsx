@@ -162,7 +162,7 @@ export default function Navbar() {
         aria-label="Site menu"
         aria-hidden={!open}
         data-lenis-prevent
-        className={`fixed inset-0 z-40 overflow-y-auto bg-ink text-white transition-[clip-path,visibility] duration-[900ms] ease-expo ${
+        className={`fixed inset-0 z-40 overflow-y-auto bg-night text-white transition-[clip-path,visibility] duration-[900ms] ease-expo ${
           open ? 'visible [clip-path:inset(0_0_0_0)]' : 'invisible [clip-path:inset(0_0_100%_0)]'
         }`}
       >

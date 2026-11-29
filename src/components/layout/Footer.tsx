@@ -83,13 +83,13 @@ export default function Footer() {
   const linkClass = 'text-white/60 transition-colors duration-200 hover:text-white';
 
   return (
-    <footer className="aurora grain relative isolate overflow-hidden bg-ink text-white">
+    <footer className="aurora grain relative isolate overflow-hidden bg-night text-white">
       <div aria-hidden="true" className="map-sweep pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] overflow-hidden opacity-50">
         <div className="map-drift h-full w-full">
           <DotMap theme="dark" hubs={allHubs} labels="none" intro={false} fit="cover" density={8} />
         </div>
       </div>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[200px] -z-10 h-[320px] bg-gradient-to-b from-transparent to-ink" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[200px] -z-10 h-[320px] bg-gradient-to-b from-transparent to-night" />
 
       {/* Top call to action */}
       <div className="container-x flex flex-col gap-6 border-b border-white/10 py-12 sm:gap-8 sm:py-20 lg:flex-row lg:items-end lg:justify-between">
@@ -116,7 +116,7 @@ export default function Footer() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="AGS Trade on LinkedIn"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/15 text-white/70 transition-colors hover:border-white hover:bg-white hover:text-ink"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/15 text-white/70 transition-colors hover:border-white hover:bg-white hover:text-night"
           >
             <Linkedin size={18} strokeWidth={1.5} aria-hidden="true" />
           </a>
@@ -125,7 +125,7 @@ export default function Footer() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="AGS Trade on Instagram"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/15 text-white/70 transition-colors hover:border-white hover:bg-white hover:text-ink"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/15 text-white/70 transition-colors hover:border-white hover:bg-white hover:text-night"
           >
             <Instagram size={18} strokeWidth={1.5} aria-hidden="true" />
           </a>
@@ -228,7 +228,7 @@ export default function Footer() {
                 setLanguage(event.target.value);
                 changeLanguage(event.target.value);
               }}
-              className="rounded-md border border-white/15 bg-ink px-3 py-2 text-[14px] lg:text-[15px] text-white focus:border-accent2 focus:outline-none"
+              className="rounded-md border border-white/15 bg-night px-3 py-2 text-[14px] lg:text-[15px] text-white focus:border-accent2 focus:outline-none"
             >
               {languages.map((item) => (
                 <option key={item.code} value={item.code}>

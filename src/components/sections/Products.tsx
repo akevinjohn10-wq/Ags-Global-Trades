@@ -74,7 +74,7 @@ export default function Products() {
                       <span
                         aria-hidden="true"
                         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md border transition-[background-color,border-color,color] duration-500 ease-expo sm:h-12 sm:w-12 ${
-                          isOpen ? 'border-accent bg-accent text-white' : 'border-ink/15 text-ink group-hover:border-ink group-hover:bg-ink group-hover:text-white'
+                          isOpen ? 'border-accent bg-accent text-white' : 'border-ink/15 text-ink group-hover:border-ink group-hover:bg-accent group-hover:text-white'
                         }`}
                       >
                         <Plus size={20} strokeWidth={1.5} className={`transition-transform duration-500 ease-expo ${isOpen ? 'rotate-45' : 'group-hover:rotate-90'}`} />

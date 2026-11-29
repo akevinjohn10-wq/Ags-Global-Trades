@@ -8,13 +8,13 @@ import { contactDetails } from '@/data/siteContent';
 /** Closing call to action, styled to match the footer: dark navy, dotted map, restrained type. */
 export default function CtaBand() {
   return (
-    <section aria-label="Start an order" className="aurora grain relative isolate overflow-hidden bg-ink text-white">
+    <section aria-label="Start an order" className="aurora grain relative isolate overflow-hidden bg-night text-white">
       <div aria-hidden="true" className="map-sweep pointer-events-none absolute inset-0 -z-10 overflow-hidden opacity-40">
         <div className="map-drift h-full w-full">
           <DotMap theme="dark" hubs={allHubs} labels="none" intro={false} fit="cover" density={8} />
         </div>
       </div>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 -z-10 w-2/3 bg-gradient-to-r from-ink via-ink/70 to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 -z-10 w-2/3 bg-gradient-to-r from-night via-night/70 to-transparent" />
 
       <div className="container-x grid gap-10 py-20 sm:py-28 lg:grid-cols-12 lg:items-end">
         <Reveal className="lg:col-span-7">
