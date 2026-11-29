@@ -15,6 +15,7 @@ interface Slide {
   src: string;
   title: string;
   line: string;
+  pos?: string; // object-position for wide photos
 }
 interface Category {
   id: string;
@@ -61,6 +62,58 @@ const CATEGORIES: Category[] = [
       { src: I('granite-sapphire'), title: 'Sapphire Blue', line: 'Dark with blue sapphire flecks.' },
       { src: I('granite-black'), title: 'Black', line: 'Deep, even black granite.' },
       { src: I('granite-black-close'), title: 'Black close-up', line: 'Fine, even grain.' },
+    ],
+  },
+  {
+    id: 'quarry',
+    eyebrow: 'On site · Granite quarry',
+    title: 'At the',
+    accent: 'quarry.',
+    intro: 'Where our granite starts. We go to the source and check every block in person.',
+    slides: [
+      { src: I('quarry-site'), title: 'At the quarry', line: 'We go to the source so you don’t have to.' },
+      { src: I('quarry-blocks'), title: 'Raw granite blocks', line: 'Cut and lifted on the quarry floor.' },
+      { src: I('quarry-inspect'), title: 'Every block, inspected', line: 'Checked in person, on site.' },
+      { src: I('quarry-walk'), title: 'Walking the quarry', line: 'Site visits before anything is loaded.' },
+    ],
+  },
+  {
+    id: 'fe-granular',
+    eyebrow: 'Metal scrap · 98% Fe',
+    title: 'Granular',
+    accent: 'HMS.',
+    intro: '98% iron (Fe) granular HMS in chips, turnings and fines. Sorted, checked and loaded for you.',
+    slides: [
+      { src: I('fe-granular-chips'), title: 'Granular chips', line: '98% Fe, clean and dry.' },
+      { src: I('fe-granular-turnings'), title: 'Granular turnings', line: 'Even, short-cut pieces.' },
+      { src: I('fe-granular-fines'), title: 'Granular fines', line: 'Fine grade, kept apart from the rest.' },
+      { src: I('fe-granular-loading'), title: 'Bagged and loaded', line: 'Every grade kept separate at the yard.' },
+    ],
+  },
+  {
+    id: 'cutter',
+    eyebrow: 'Equipment · Stone cutting',
+    title: 'Precision',
+    accent: 'cutter.',
+    intro: 'A handheld stone cutting tool, cooled by water and built for stone.',
+    slides: [
+      { src: I('cutter-tool'), title: 'Precision stone cutter', line: 'Handheld, with a long cutting bar.', pos: '22% 50%' },
+      { src: I('cutter-water'), title: 'Cooled by water', line: 'Built for stone.', pos: '60% 50%' },
+      { src: I('cutter-site'), title: 'Handheld power', line: 'Real-world results, on site.', pos: '55% 50%' },
+      { src: I('cutter-closeup'), title: 'Built to last', line: 'Solid housing, steady cut.', pos: '62% 50%' },
+    ],
+  },
+  {
+    id: 'packed',
+    eyebrow: 'Packing · Dispatch',
+    title: 'Packed &',
+    accent: 'delivered.',
+    intro: 'Crated, boxed and labelled for shipment, so every unit arrives the way it left.',
+    slides: [
+      { src: I('packed-crates'), title: 'Secure crates', line: 'Every unit protected.' },
+      { src: I('packed-boxed'), title: 'Boxed and ready', line: 'Ready for dispatch.', pos: '55% 50%' },
+      { src: I('packed-labelled'), title: 'Crated and labelled', line: 'Marked for shipment.', pos: '45% 50%' },
+      { src: I('packed-bar'), title: 'Wrapped and strapped', line: 'Sealed before it leaves.' },
     ],
   },
 ];
@@ -166,7 +219,7 @@ function Marquee({ slides, push }: { slides: Slide[]; push: React.MutableRefObje
       >
         {all.map((s, i) => (
           <figure key={`${s.src}-${i}`} aria-hidden={i >= slides.length} className="relative h-80 w-56 flex-shrink-0 overflow-hidden rounded-2xl bg-mist sm:h-[30rem] sm:w-80">
-            <img src={s.src} alt={i < slides.length ? s.title : ''} loading="lazy" draggable={false} className="pointer-events-none h-full w-full object-cover" />
+            <img src={s.src} alt={i < slides.length ? s.title : ''} loading="lazy" draggable={false} className="pointer-events-none h-full w-full object-cover" style={s.pos ? { objectPosition: s.pos } : undefined} />
             <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#070E2E]/90 via-[#070E2E]/45 to-transparent px-4 pb-4 pt-16 text-white sm:px-5 sm:pb-5">
               <p className="font-apple text-[17px] font-semibold leading-tight tracking-[-0.01em] sm:text-[19px]">{s.title}</p>
               <p className="font-apple-text mt-1 text-[13px] leading-snug text-white/75 sm:text-[14px]">{s.line}</p>

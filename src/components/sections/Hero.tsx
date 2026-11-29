@@ -4,7 +4,7 @@ import SpecularButton from '@/components/ui/SpecularButton';
 import { scrollToTarget } from '@/lib/smoothScroll';
 import Globe from '@/components/ui/Globe';
 import ShinyText from '@/components/ui/ShinyText';
-import DitherLogo from '@/components/ui/DitherLogo';
+import { LogoMark } from '@/components/ui/Logo';
 import SideRays from '@/components/ui/SideRays';
 import Particles from '@/components/ui/Particles';
 import { corridors, globeRegions, homeHub, type Hub } from '@/data/globe';
@@ -374,11 +374,11 @@ export default function Hero() {
       <div
         ref={flyRef}
         aria-hidden="true"
-        className={`pointer-events-none fixed left-0 top-0 z-[60] origin-top-left mix-blend-screen transition-[opacity] duration-700 ${entered ? '' : 'opacity-0'}`}
+        className={`pointer-events-none fixed left-0 top-0 z-[60] origin-top-left transition-[opacity] duration-700 ${entered ? '' : 'opacity-0'}`}
         style={{ willChange: 'transform', opacity: 0 }}
       >
         <div className="h-[64px] sm:h-[88px] lg:h-[104px]">
-          <DitherLogo className="h-full" />
+          <LogoMark tone="light" className="!h-full !w-auto" />
         </div>
       </div>
     </section>

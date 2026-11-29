@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* React Bits SpecularButton (JS + CSS variant), used as provided. */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import './SpecularButton.css';
 
@@ -197,6 +197,9 @@ const SpecularButton = ({
   const buttonRef = useRef(null);
   const canvasRef = useRef(null);
   const wakeRef = useRef(null);
+  // Phones/tablets (no hover) get a plain CSS rim instead of WebGL: the light follows the mouse anyway,
+  // and iOS drops extra WebGL contexts, which showed a white "broken" box. Also used if the context is lost.
+  const [flat, setFlat] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none)').matches);
   const settings = {
     radius: Math.max(0, radius),
     lineColor: String(lineColor),
@@ -219,16 +222,28 @@ const SpecularButton = ({
   useEffect(() => {
     const button = buttonRef.current;
     const canvas = canvasRef.current;
-    const gl = canvas?.getContext('webgl2', {
+    if (flat || !canvas) return undefined;
+    const onLost = e => {
+      e.preventDefault();
+      setFlat(true);
+    };
+    canvas.addEventListener('webglcontextlost', onLost);
+    const gl = canvas.getContext('webgl2', {
       alpha: true,
       premultipliedAlpha: true,
       antialias: false,
       depth: false,
       stencil: false
     });
-    if (!button || !canvas || !gl) return undefined;
+    if (!button || !gl) {
+      setFlat(true);
+      return undefined;
+    }
     const program = link(gl);
-    if (!program) return undefined;
+    if (!program) {
+      setFlat(true);
+      return undefined;
+    }
     const uniforms = {};
     for (const name of UNIFORMS) uniforms[name] = gl.getUniformLocation(program, name);
     const buffer = gl.createBuffer();
@@ -419,12 +434,13 @@ const SpecularButton = ({
       window.removeEventListener('pointercancel', onPointerEnd);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       button.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('webglcontextlost', onLost);
       gl.deleteBuffer(buffer);
       gl.deleteVertexArray(vao);
       gl.deleteProgram(program);
       if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-  }, []);
+  }, [flat]);
 
   useEffect(() => {
     wakeRef.current?.();
@@ -436,7 +452,7 @@ const SpecularButton = ({
       type={type}
       disabled={disabled}
       onClick={onClick}
-      className={`specular-button specular-button--${size}${className ? ` ${className}` : ''}`}
+      className={`specular-button specular-button--${size}${flat ? ' specular-button--flat' : ''}${className ? ` ${className}` : ''}`}
       style={{
         '--sb-radius': `${radius}px`,
         '--sb-tint': tint,
@@ -447,7 +463,7 @@ const SpecularButton = ({
       }}
       {...rest}
     >
-      <canvas ref={canvasRef} className="specular-button__light" aria-hidden="true" />
+      {!flat && <canvas ref={canvasRef} className="specular-button__light" aria-hidden="true" />}
       <span className="specular-button__label">{children}</span>
     </button>
   );
