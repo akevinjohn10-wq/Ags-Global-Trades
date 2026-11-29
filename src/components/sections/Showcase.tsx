@@ -259,7 +259,6 @@ export default function Showcase() {
             onClick={() => go((index + 1) % CATEGORIES.length)}
             className="group inline-flex items-center gap-3 rounded-full border border-ink/15 bg-paper py-2.5 pl-5 pr-2.5 text-[15px] text-ink transition-colors hover:border-ink"
           >
-            <span className="text-muted">Swipe for next</span>
             <span className="font-medium">
               {next.title} {next.accent.replace('.', '')}
             </span>

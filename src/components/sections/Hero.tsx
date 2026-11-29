@@ -3,7 +3,8 @@ import { RotateCcw, X } from 'lucide-react';
 import SpecularButton from '@/components/ui/SpecularButton';
 import { scrollToTarget } from '@/lib/smoothScroll';
 import Globe from '@/components/ui/Globe';
-import SplitText from '@/components/ui/SplitText';
+import ShinyText from '@/components/ui/ShinyText';
+import { LogoMark } from '@/components/ui/Logo';
 import SideRays from '@/components/ui/SideRays';
 import Particles from '@/components/ui/Particles';
 import { corridors, globeRegions, homeHub, type Hub } from '@/data/globe';
@@ -23,6 +24,9 @@ export default function Hero() {
   const mapRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
   const skyRef = useRef<HTMLDivElement>(null);
+  const flyRef = useRef<HTMLDivElement>(null);
+  const slotRef = useRef<HTMLDivElement>(null);
+  const enteredRef = useRef(false);
   const raysRef = useRef<HTMLDivElement>(null);
   const dustRef = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(false);
@@ -39,7 +43,44 @@ export default function Hero() {
   const [wide] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1024);
   const [reduce] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  useEffect(() => onReady(() => setEntered(true)), []);
+  useEffect(
+    () =>
+      onReady(() => {
+        setEntered(true);
+        enteredRef.current = true;
+        requestAnimationFrame(() => flyLogo());
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  // The big AGS logo above the headline flies up into the header's logo spot as you scroll.
+  const flyLogo = () => {
+    const fly = flyRef.current;
+    const slot = slotRef.current;
+    const nav = document.querySelector<HTMLElement>('#nav-logo');
+    const navSvg = nav?.querySelector('svg');
+    if (!fly || !slot || !nav || !navSvg) return;
+    if (!enteredRef.current) {
+      fly.style.opacity = '0';
+      nav.style.opacity = '0';
+      return;
+    }
+    // where the slot sits with the copy at rest (ignore the copy's own scroll fade/lift)
+    const copy = copyRef.current;
+    const lift = copy ? new DOMMatrixReadOnly(getComputedStyle(copy).transform === 'none' ? undefined : getComputedStyle(copy).transform).m42 : 0;
+    const a = slot.getBoundingClientRect();
+    const b = navSvg.getBoundingClientRect();
+    const raw = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.5)));
+    const m = raw * raw * (3 - 2 * raw);
+    const x = a.left + (b.left - a.left) * m;
+    const y = a.top - lift + (b.top - (a.top - lift)) * m;
+    const k = 1 + (b.height / a.height - 1) * m;
+    const done = raw >= 1;
+    fly.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${k.toFixed(4)})`;
+    fly.style.opacity = done ? '0' : '1';
+    nav.style.opacity = done ? '' : '0';
+  };
 
   useEffect(() => {
     if (reduce) return;
@@ -51,21 +92,22 @@ export default function Hero() {
       const rect = el.getBoundingClientRect();
       const span = rect.height - window.innerHeight;
       const p = span > 0 ? Math.min(1, Math.max(0, -rect.top / span)) : 0;
-      // first 45%: step through the route stages; last 55%: a slow dive into the page
-      setStage(Math.min(STAGES.length - 1, Math.floor((p / 0.45) * STAGES.length)));
-      const d = Math.min(1, Math.max(0, (p - 0.45) / 0.55));
+      // the copy fades over the first 12% and the dive starts straight after (no pause on a still globe)
+      setStage(Math.min(STAGES.length - 1, Math.floor((p / 0.12) * STAGES.length)));
+      const d = Math.min(1, Math.max(0, (p - 0.1) / 0.9));
       // 1) the globe turns and flies in to New Delhi (inside the WebGL scene, so it stays sharp)
       const z = Math.min(1, d / 0.75);
       controls.current?.setDive(z * z * (3 - 2 * z));
       if (copyRef.current) {
         // the copy eases out over the first part of the scroll: fades, lifts and softens
-        const t = Math.min(1, Math.max(0, (p - 0.01) / 0.2));
+        const t = Math.min(1, Math.max(0, (p - 0.005) / 0.11));
         const c = t * t * (3 - 2 * t);
         copyRef.current.style.opacity = String(1 - c);
         copyRef.current.style.transform = `translate3d(0, ${(-c * 48).toFixed(1)}px, 0)`;
         copyRef.current.style.filter = c > 0.001 ? `blur(${(c * 6).toFixed(2)}px)` : '';
         copyRef.current.style.visibility = c >= 0.999 ? 'hidden' : '';
       }
+      flyLogo();
       if (dustRef.current) dustRef.current.style.opacity = String(Math.max(0, 1 - d / 0.5));
       if (raysRef.current) raysRef.current.style.opacity = String(Math.max(0, 1 - d / 0.5));
       // 2) after the zoom settles, a glow opens out from Delhi into the white page below
@@ -91,7 +133,7 @@ export default function Hero() {
 
 
   return (
-    <section id="home" ref={sectionRef} aria-label="Introduction" className={`relative bg-space text-white ${reduce ? '' : 'h-[240vh] md:h-[340vh]'}`}>
+    <section id="home" ref={sectionRef} aria-label="Introduction" className={`relative bg-space text-white ${reduce ? '' : 'h-[220vh] md:h-[290vh]'}`}>
       <div className={`${reduce ? 'relative' : 'sticky top-0'} isolate h-[100svh] min-h-[640px] overflow-hidden`}>
         {/* Interactive globe */}
         <div
@@ -179,14 +221,18 @@ export default function Hero() {
           ref={copyRef}
           className="container-x pointer-events-none relative z-10 flex h-full flex-col justify-start pb-10 pt-32 lg:justify-center lg:pb-0 lg:pt-24"
         >
-          <SplitText
-            as="h1"
-            play={entered}
-            delay={150}
-            stagger={110}
-            text={'Sourced.\nChecked.\nDelivered.'}
-            className="sheen font-apple text-[10.5vw] font-semibold leading-[1.04] tracking-[-0.01em] sm:text-[7vw] lg:text-[3.8vw] 2xl:text-[72px] [&_.block:last-child]:text-sky"
-          />
+          {/* space for the big logo (drawn by the fixed flying layer below, so it can travel to the header) */}
+          <div ref={slotRef} aria-hidden="true" className="mb-6 h-[64px] w-[186px] sm:h-[88px] sm:w-[256px] lg:mb-8 lg:h-[104px] lg:w-[302px]" />
+          <h1
+            aria-label="Sourced. Checked. Delivered."
+            className={`font-apple text-[10.5vw] font-semibold leading-[1.04] tracking-[-0.01em] transition-all duration-1000 ease-expo sm:text-[7vw] lg:text-[3.8vw] 2xl:text-[72px] ${entered ? 'translate-y-0 opacity-100' : 'translate-y-5 opacity-0'}`}
+          >
+            {['Sourced.', 'Checked.', 'Delivered.'].map((w, i) => (
+              <span key={w} aria-hidden="true" className="block">
+                <ShinyText text={w} color={i === 2 ? '#9DB0E8' : '#b5b5b5'} shineColor="#ffffff" speed={2} delay={i * 0.18} shineWidth={40} softness={0.8} trigger="loop" />
+              </span>
+            ))}
+          </h1>
           <div className={`mt-7 max-w-md transition-all delay-700 duration-1000 ease-expo ${entered ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`}>
             <p className="font-apple-text text-[16px] font-light leading-[1.55] tracking-[-0.01em] text-white/75 sm:text-[18px]">
               Tell us the product and the quantity. We find verified suppliers, check the goods and ship them to your door.
@@ -209,8 +255,10 @@ export default function Hero() {
                 followMouse
                 proximity={250}
                 onClick={() => {
+                  // land on the carousel with the plane already gone (it has faded out by the time the section's top
+                  // reaches the top of the screen)
                   const el = document.getElementById('catalogue');
-                  if (el) scrollToTarget(el);
+                  if (el) scrollToTarget(el, 60);
                 }}
               >
                 What we source
@@ -308,6 +356,16 @@ export default function Hero() {
           style={{ opacity: 0, transform: 'translate(-50%, -50%) scale(0.02)' }}
           className="pointer-events-none absolute left-1/2 top-1/2 z-20 h-[260vmax] w-[260vmax] rounded-full will-change-transform bg-[radial-gradient(circle,#FFFFFF_0%,#FFFFFF_34%,#FFF3E4_40%,#D3DAEE_46%,rgba(93,120,194,0.55)_56%,rgba(35,64,142,0)_68%)]"
         />
+      </div>
+      <div
+        ref={flyRef}
+        aria-hidden="true"
+        className={`pointer-events-none fixed left-0 top-0 z-[60] origin-top-left transition-[opacity] duration-700 ${entered ? '' : 'opacity-0'}`}
+        style={{ willChange: 'transform', opacity: 0 }}
+      >
+        <div className="h-[64px] sm:h-[88px] lg:h-[104px]">
+          <LogoMark height={104} className="h-full w-auto" />
+        </div>
       </div>
     </section>
   );

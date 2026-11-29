@@ -7,6 +7,7 @@ import { allHubs } from '@/data/globe';
 import { contactDetails, navLinks } from '@/data/siteContent';
 import Scramble from '@/components/ui/Scramble';
 import TopBlur from '@/components/layout/TopBlur';
+import { onReady } from '@/lib/ready';
 
 const MEDIA = new Set(['IMG', 'VIDEO', 'CANVAS', 'svg', 'SVG', 'PICTURE']);
 
@@ -54,6 +55,7 @@ function toneUnderHeader(header: HTMLElement | null): 'dark' | 'light' {
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [tone, setTone] = useState<'dark' | 'light'>('dark');
+  const [shown, setShown] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -80,16 +82,25 @@ export default function Navbar() {
       }
     };
     const onScroll = () => {
+      if (!armed) return;
       if (!timer) timer = window.setTimeout(check, 90);
     };
-    current = seen = toneUnderHeader(headerRef.current);
-    setTone(current);
+    // the page opens on the dark hero: stay on the light-on-dark bar until the intro has finished and the
+    // page has settled, so nothing under the header (the preloader, unstyled first paint) can flick it
+    let armed = false;
+    const arm = window.setTimeout(() => {
+      armed = true;
+      check();
+    }, 900);
+    const offReady = onReady(() => setShown(true));
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       if (timer) clearTimeout(timer);
+      clearTimeout(arm);
+      offReady?.();
     };
   }, []);
 
@@ -111,10 +122,10 @@ export default function Navbar() {
 
   return (
     <>
-      <TopBlur tone={tone} hidden={open} />
+      <TopBlur tone={tone} hidden={open || !shown} />
       <header
         ref={headerRef}
-        className="fixed inset-x-0 top-0 z-50"
+        className={`fixed inset-x-0 top-0 z-50 transition-opacity duration-700 ease-out ${shown ? 'opacity-100' : 'opacity-0'}`}
       >
         {/* Apple's global nav (awesome-design-md/apple, global-nav): a 44px translucent bar, 12px links
             spread evenly across a 1024px row, logo at the left end, two icons at the right end */}
@@ -148,7 +159,7 @@ export default function Navbar() {
         </div>
         {/* the logo stands on its own at the top left, lined up with the page content */}
         <div className="container-x pointer-events-none absolute inset-x-0 top-0 flex h-11 items-center">
-          <a href="#home" aria-label="AGS Global Trade home" className="pointer-events-auto mt-2 opacity-95 transition-opacity hover:opacity-100">
+          <a id="nav-logo" href="#home" aria-label="AGS Global Trade home" className="pointer-events-auto mt-2 opacity-95 hover:opacity-100">
             <LogoMark height={32} tone={tone === 'light' && !open ? 'dark' : 'light'} />
           </a>
         </div>

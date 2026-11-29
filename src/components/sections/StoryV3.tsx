@@ -1023,6 +1023,7 @@ function StoryFilm() {
       const u = clamp((-rect.top - skyA) / (skyB - skyA));
       const skyOn = -rect.top > skyA - 10 && -rect.top < skyB;
       set($('sky'), { display: skyOn ? '' : 'none' });
+      if (!skyOn) set($('sky'), { opacity: '1' });
       if (!skyOn) skyState.on = false;
       if (!skyOn) {
         set($('shipScene'), { visibility: '' });
@@ -1095,10 +1096,14 @@ function StoryFilm() {
         const rise = ease(clamp((wiped - 0.25) / 0.65));
         set($('riseCloud'), { display: rise > 0 ? '' : 'none', transform: `translate3d(0,${lerp(vh + 20, -0.75 * vh, rise).toFixed(1)}px,0)` });
         // the next section's content waits until the plane has wiped about 70% of the way, then comes in
-        const nx = clamp((wiped - 0.62) / 0.16);
+        // the next section's content comes in as the sky dissolves, so there's never a blank moment in between
+        const nx = clamp((wiped - 0.3) / 0.3);
         // once the next section is mostly uncovered, the plane slowly fades away instead of lingering over it
         const fadeOut = 1 - ease(clamp((wiped - 0.32) / 0.36));
         set($('planeLayer'), { opacity: (productOpen ? 0 : fadeOut).toFixed(3) });
+        // the clouds and sea the wings haven't reached yet dissolve with it, so no hard edge is left behind
+        set($('sky'), { opacity: fadeOut.toFixed(3) });
+        set($('riseCloud'), { opacity: fadeOut.toFixed(3) });
         set(nextInner, { opacity: nx.toFixed(3), transform: `translate3d(0,${((1 - nx) * 30).toFixed(1)}px,0)` });
         if (wipeOn) {
           g!.fillStyle = PAPER;

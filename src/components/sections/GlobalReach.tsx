@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MapPin } from 'lucide-react';
 import DotMap, { type DotMapControls } from '@/components/ui/DotMap';
-import MapDitherVeil from '@/components/ui/MapDitherVeil';
 import Reveal from '@/components/ui/Reveal';
 import SectionHeading from '@/components/ui/SectionHeading';
 import { allHubs, corridors, homeHub, type Hub } from '@/data/globe';
@@ -69,7 +68,6 @@ export default function GlobalReach() {
         <Reveal delay={120} className="mt-6">
           <div className="relative overflow-hidden rounded-lg border border-line bg-paper">
             <div className="relative aspect-[2/1] sm:aspect-[2.45/1]">
-              <MapDitherVeil>
               <DotMap
                 ripple
                 hubs={allHubs}
@@ -80,7 +78,6 @@ export default function GlobalReach() {
                 density={8}
                 label={`World map highlighting routes from ${homeHub.name} to ${corridor.name}`}
               />
-              </MapDitherVeil>
             </div>
 
             {/* Corridor details card */}

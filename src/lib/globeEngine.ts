@@ -130,14 +130,14 @@ void main(){
     float city = cityFb, cityGlow = cityFb * 0.5;
     if (uReal > 0.001) {
       float water = uHasWater > 0.5 ? textureGrad(uWater, tuv, dx, dy).r : 1.0 - landMask;
-      float elev = uHasTopo > 0.5 ? textureGrad(uTopo, tuv, dx, dy).r : relief;
+      float elev = uHasTopo > 0.001 ? mix(relief, textureGrad(uTopo, tuv, dx, dy).r, uHasTopo) : relief;
       landMask = mix(landMask, 1.0 - water, uReal);
       relief = mix(relief, 0.25 + 0.75*smoothstep(0.0, 0.55, elev) + (relief-0.5)*0.25, uReal);
-      if (uHasNight > 0.5) {
+      if (uHasNight > 0.001) {
         float nl = dot(textureGrad(uNight, tuv, dx, dy).rgb, vec3(0.3,0.5,0.2));
         float ng = dot(textureGrad(uNight, tuv, dx*10.0, dy*10.0).rgb, vec3(0.3,0.5,0.2));   // wide, soft version for the glow
-        city = mix(city, smoothstep(0.03, 0.55, nl), uReal);
-        cityGlow = mix(cityGlow, smoothstep(0.02, 0.35, ng), uReal);
+        city = mix(city, smoothstep(0.03, 0.55, nl), uReal * uHasNight);
+        cityGlow = mix(cityGlow, smoothstep(0.02, 0.35, ng), uReal * uHasNight);
       }
     }
     float land = landMask;
@@ -255,7 +255,7 @@ function loadImg(name) {
     tryNext();
   });
 }
-const R_STATE = { real: 0, target: 0, water: 0, topo: 0, night: 0 };
+const R_STATE = { real: 0, target: 0, water: 0, topo: 0, night: 0, topoK: 0, nightK: 0 };
 // one big upload at a time, a few hundred ms apart, so the opening animation never stalls on them
 const uploads = [];
 let uploading = false;
@@ -514,9 +514,16 @@ function frame(now) {
   if (dt > 0.024) slow++; else slow = Math.max(0, slow - 1);
   if (dt < 0.012) fast++; else fast = 0;
   // never resize the canvas mid-zoom: the size change shows as a flicker
-  if (!diving && slow > 40 && quality > 0.5) { quality -= 0.15; slow = 0; resize(); }
-  if (!diving && fast > 240 && quality < 1) { quality = Math.min(1, quality + 0.15); fast = 0; resize(); }
+  // ...and not during the intro either, while the earth images are still uploading (slow frames there are
+  // expected and short; changing resolution then is what made the lights flicker on load). Once it has
+  // stepped down it never steps back up, so it can't bounce between sizes.
+  const settled = S.intro >= 1 && now - S.t0 > INTRO_MS + 1500;
+  if (!settled) { slow = 0; fast = 0; }
+  if (!diving && settled && slow > 50 && quality > 0.55) { quality -= 0.15; slow = 0; resize(); }
   R_STATE.real += (R_STATE.target - R_STATE.real) * Math.min(1, dt * 2.2);
+  // newly uploaded textures ease in over ~1s, so the city lights and relief never pop
+  R_STATE.topoK += (R_STATE.topo - R_STATE.topoK) * Math.min(1, dt * 2.5);
+  R_STATE.nightK += (R_STATE.night - R_STATE.nightK) * Math.min(1, dt * 1.6);
   if (S.intro < 1) {
     S.intro = clamp((now - S.t0) / INTRO_MS, 0, 1);
     const k = ease(S.intro);
@@ -560,7 +567,7 @@ function frame(now) {
   // column-major upload of M so that  n * uRot  ==  M^T n  (world -> local)
   gl.uniformMatrix3fv(U.uRot, false, new Float32Array([M[0][0], M[1][0], M[2][0], M[0][1], M[1][1], M[2][1], M[0][2], M[1][2], M[2][2]]));
   gl.uniform1f(U.uTime, S.time);
-  gl.uniform1f(U.uReal, R_STATE.real); gl.uniform1f(U.uHasWater, R_STATE.water); gl.uniform1f(U.uHasTopo, R_STATE.topo); gl.uniform1f(U.uHasNight, R_STATE.night);
+  gl.uniform1f(U.uReal, R_STATE.real); gl.uniform1f(U.uHasWater, R_STATE.water); gl.uniform1f(U.uHasTopo, R_STATE.topoK); gl.uniform1f(U.uHasNight, R_STATE.nightK);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
   drawOverlay(C, B, M);
