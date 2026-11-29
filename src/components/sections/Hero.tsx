@@ -52,9 +52,13 @@ export default function Hero() {
       const z = Math.min(1, d / 0.75);
       controls.current?.setDive(z * z * (3 - 2 * z));
       if (copyRef.current) {
-        const c = Math.min(1, d / 0.6);
+        // the copy eases out over the first part of the scroll: fades, lifts and softens
+        const t = Math.min(1, Math.max(0, (p - 0.01) / 0.2));
+        const c = t * t * (3 - 2 * t);
         copyRef.current.style.opacity = String(1 - c);
-        copyRef.current.style.transform = `translate3d(0, ${(-c * 60).toFixed(1)}px, 0)`;
+        copyRef.current.style.transform = `translate3d(0, ${(-c * 48).toFixed(1)}px, 0)`;
+        copyRef.current.style.filter = c > 0.001 ? `blur(${(c * 6).toFixed(2)}px)` : '';
+        copyRef.current.style.visibility = c >= 0.999 ? 'hidden' : '';
       }
       // 2) after the zoom settles, a glow opens out from Delhi into the white page below
       if (skyRef.current) {
