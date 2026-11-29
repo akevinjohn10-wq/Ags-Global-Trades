@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { RotateCcw, X } from 'lucide-react';
 import SpecularButton from '@/components/ui/SpecularButton';
-import { scrollToTarget } from '@/lib/smoothScroll';
+import { transitionTo } from '@/components/layout/PageTransition';
 import Globe from '@/components/ui/Globe';
 import ShinyText from '@/components/ui/ShinyText';
 import { LogoMark } from '@/components/ui/Logo';
@@ -272,7 +272,7 @@ export default function Hero() {
                   // land on the carousel with the plane already gone (it has faded out by the time the section's top
                   // reaches the top of the screen)
                   const el = document.getElementById('catalogue');
-                  if (el) scrollToTarget(el, 60);
+                  if (el) transitionTo(el, 60, 'catalogue');
                 }}
               >
                 What we source

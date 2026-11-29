@@ -1,6 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import DotMap from '@/components/ui/DotMap';
 import { allHubs } from '@/data/globe';
+import { jumpTo, scrollToTarget } from '@/lib/smoothScroll';
+
+/** Set while <PageTransition> is mounted: covers the screen with the map band, jumps to `top`, then reveals. */
+let runTransition: ((top: number, hash?: string) => void) | null = null;
+
+/** Go to a spot on the page with the world-map transition (falls back to a smooth scroll). */
+export function transitionTo(target: HTMLElement | number, offset = 0, hash?: string) {
+  const top = (typeof target === 'number' ? target : target.getBoundingClientRect().top + window.scrollY) + offset;
+  if (runTransition && Math.abs(top - window.scrollY) > 40) runTransition(Math.max(0, top), hash);
+  else scrollToTarget(target, offset);
+}
 
 type Phase = 'idle' | 'cover' | 'hold' | 'reveal';
 
@@ -20,6 +31,24 @@ export default function PageTransition() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+    const run = (top: number, hash?: string) => {
+      if (busy.current) return;
+      busy.current = true;
+      setPhase('cover');
+      window.setTimeout(() => {
+        jumpTo(top);
+        if (hash) history.replaceState(null, '', `#${hash}`);
+        else if (top === 0) history.replaceState(null, '', window.location.pathname + window.location.search);
+        setPhase('hold');
+      }, COVER_MS);
+      window.setTimeout(() => setPhase('reveal'), COVER_MS + HOLD_MS);
+      window.setTimeout(() => {
+        setPhase('idle');
+        busy.current = false;
+      }, COVER_MS + HOLD_MS + REVEAL_MS + 50);
+    };
+    runTransition = run;
+
     const onClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
       const link = (event.target as Element | null)?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
@@ -32,22 +61,14 @@ export default function PageTransition() {
       if (Math.abs(top - window.scrollY) < window.innerHeight * 1.6) return;
 
       event.preventDefault();
-      busy.current = true;
-      setPhase('cover');
-      window.setTimeout(() => {
-        window.scrollTo({ top: id === 'home' ? 0 : top, behavior: 'instant' as ScrollBehavior });
-        history.replaceState(null, '', `#${id}`);
-        setPhase('hold');
-      }, COVER_MS);
-      window.setTimeout(() => setPhase('reveal'), COVER_MS + HOLD_MS);
-      window.setTimeout(() => {
-        setPhase('idle');
-        busy.current = false;
-      }, COVER_MS + HOLD_MS + REVEAL_MS + 50);
+      run(id === 'home' ? 0 : top, id);
     };
 
     document.addEventListener('click', onClick);
-    return () => document.removeEventListener('click', onClick);
+    return () => {
+      document.removeEventListener('click', onClick);
+      runTransition = null;
+    };
   }, []);
 
   const shown = phase !== 'idle';

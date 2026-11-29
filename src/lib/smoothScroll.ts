@@ -39,3 +39,12 @@ export function scrollToTarget(target: HTMLElement | number, offset = 0) {
   const top = typeof target === 'number' ? target : target.getBoundingClientRect().top + window.scrollY + offset;
   window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
 }
+
+/** Jump straight to a y position with no glide (used under the map transition). */
+export function jumpTo(top: number) {
+  if (lenis) {
+    lenis.scrollTo(top, { immediate: true, force: true });
+    return;
+  }
+  window.scrollTo({ top, behavior: 'instant' as ScrollBehavior });
+}

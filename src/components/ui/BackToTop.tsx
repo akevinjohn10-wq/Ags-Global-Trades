@@ -1,4 +1,4 @@
-import { scrollToTarget } from '@/lib/smoothScroll';
+import { transitionTo } from '@/components/layout/PageTransition';
 import { useEffect, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 
@@ -13,7 +13,7 @@ export default function BackToTop() {
   }, []);
 
   const toTop = () => {
-    scrollToTarget(0);
+    transitionTo(0);
   };
 
   return (
