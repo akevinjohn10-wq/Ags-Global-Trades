@@ -306,7 +306,7 @@ export default function Catalogues() {
                       <span aria-hidden="true" className="cat-sheet absolute inset-0 rounded-md bg-white shadow-sm" style={{ ['--r' as string]: '-2.5deg', ['--x' as string]: '-8px' }} />
                       <span className="cat-cover absolute inset-0 overflow-hidden rounded-md shadow-[0_24px_50px_-28px_rgba(10,22,64,0.55)]">
                         <img src={src(c.slug, 0)} alt="" loading="lazy" decoding="async" className="cat-protect h-full w-full object-cover" {...guard} />
-                        <span className="absolute inset-x-0 bottom-0 flex translate-y-full items-center justify-between bg-accent px-4 py-3 text-white transition-transform duration-500 ease-expo group-hover:translate-y-0 group-focus-visible:translate-y-0">
+                        <span className="absolute inset-x-0 bottom-0 flex translate-y-full items-center justify-between border-t border-white/20 bg-white/10 px-4 py-3 text-white backdrop-blur-md transition-transform duration-500 ease-expo group-hover:translate-y-0 group-focus-visible:translate-y-0">
                           <span className="mono-caps">Preview pages</span>
                           <ArrowUpRight size={16} aria-hidden="true" />
                         </span>

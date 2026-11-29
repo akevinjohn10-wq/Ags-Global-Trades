@@ -4,7 +4,7 @@ import SpecularButton from '@/components/ui/SpecularButton';
 import { scrollToTarget } from '@/lib/smoothScroll';
 import Globe from '@/components/ui/Globe';
 import ShinyText from '@/components/ui/ShinyText';
-import { LogoMark } from '@/components/ui/Logo';
+import DitherLogo from '@/components/ui/DitherLogo';
 import SideRays from '@/components/ui/SideRays';
 import Particles from '@/components/ui/Particles';
 import { corridors, globeRegions, homeHub, type Hub } from '@/data/globe';
@@ -30,6 +30,7 @@ export default function Hero() {
   const raysRef = useRef<HTMLDivElement>(null);
   const dustRef = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(false);
+  const [settled, setSettled] = useState(false);
   const [stage, setStage] = useState(0);
   const [pinned, setPinned] = useState<Hub | null>(null);
   const controls = useRef<GlobeHandle | null>(null);
@@ -48,6 +49,7 @@ export default function Hero() {
       onReady(() => {
         setEntered(true);
         enteredRef.current = true;
+        window.setTimeout(() => setSettled(true), 2000);
         requestAnimationFrame(() => flyLogo());
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -79,6 +81,8 @@ export default function Hero() {
     const done = raw >= 1;
     fly.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${k.toFixed(4)})`;
     fly.style.opacity = done ? '0' : '1';
+    // the dither reveal follows the cursor while the logo sits in place
+    fly.style.pointerEvents = raw < 0.02 ? 'auto' : 'none';
     nav.style.opacity = done ? '' : '0';
   };
 
@@ -104,7 +108,6 @@ export default function Hero() {
         const c = t * t * (3 - 2 * t);
         copyRef.current.style.opacity = String(1 - c);
         copyRef.current.style.transform = `translate3d(0, ${(-c * 48).toFixed(1)}px, 0)`;
-        copyRef.current.style.filter = c > 0.001 ? `blur(${(c * 6).toFixed(2)}px)` : '';
         copyRef.current.style.visibility = c >= 0.999 ? 'hidden' : '';
       }
       flyLogo();
@@ -219,21 +222,32 @@ export default function Hero() {
         {/* Copy */}
         <div
           ref={copyRef}
-          className="container-x pointer-events-none relative z-10 flex h-full flex-col justify-start pb-10 pt-32 lg:justify-center lg:pb-0 lg:pt-24"
+          className="container-x pointer-events-none relative z-10 flex h-full flex-col justify-start pb-10 pt-32 will-change-[transform,opacity] lg:justify-center lg:pb-0 lg:pt-24"
         >
           {/* space for the big logo (drawn by the fixed flying layer below, so it can travel to the header) */}
           <div ref={slotRef} aria-hidden="true" className="mb-6 h-[64px] w-[186px] sm:h-[88px] sm:w-[256px] lg:mb-8 lg:h-[104px] lg:w-[302px]" />
           <h1
             aria-label="Sourced. Checked. Delivered."
-            className={`font-apple text-[10.5vw] font-semibold leading-[1.04] tracking-[-0.01em] transition-all duration-1000 ease-expo sm:text-[7vw] lg:text-[3.8vw] 2xl:text-[72px] ${entered ? 'translate-y-0 opacity-100' : 'translate-y-5 opacity-0'}`}
+            className={`font-apple text-[10.5vw] font-semibold leading-[1.04] tracking-[-0.01em] ${settled ? '' : 'transition-all duration-1000 ease-expo'} sm:text-[7vw] lg:text-[3.8vw] 2xl:text-[72px] ${entered ? 'translate-y-0 opacity-100' : 'translate-y-5 opacity-0'}`}
           >
             {['Sourced.', 'Checked.', 'Delivered.'].map((w, i) => (
               <span key={w} aria-hidden="true" className="block">
-                <ShinyText text={w} color={i === 2 ? '#9DB0E8' : '#b5b5b5'} shineColor="#ffffff" speed={2} delay={i * 0.18} shineWidth={40} softness={0.8} trigger="loop" />
+                <ShinyText
+                  text={w}
+                  color="#ffffff"
+                  shineColor="#78a1e3"
+                  speed={3.4}
+                  shineWidth={55}
+                  softness={1}
+                  trigger="loop"
+                  angle={95}
+                  glow={0.3}
+                  easing="linear"
+                />
               </span>
             ))}
           </h1>
-          <div className={`mt-7 max-w-md transition-all delay-700 duration-1000 ease-expo ${entered ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`}>
+          <div className={`mt-7 max-w-md ${settled ? '' : 'transition-all delay-700 duration-1000 ease-expo'} ${entered ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`}>
             <p className="font-apple-text text-[16px] font-light leading-[1.55] tracking-[-0.01em] text-white/75 sm:text-[18px]">
               Tell us the product and the quantity. We find verified suppliers, check the goods and ship them to your door.
             </p>
@@ -360,11 +374,11 @@ export default function Hero() {
       <div
         ref={flyRef}
         aria-hidden="true"
-        className={`pointer-events-none fixed left-0 top-0 z-[60] origin-top-left transition-[opacity] duration-700 ${entered ? '' : 'opacity-0'}`}
+        className={`pointer-events-none fixed left-0 top-0 z-[60] origin-top-left mix-blend-screen transition-[opacity] duration-700 ${entered ? '' : 'opacity-0'}`}
         style={{ willChange: 'transform', opacity: 0 }}
       >
         <div className="h-[64px] sm:h-[88px] lg:h-[104px]">
-          <LogoMark height={104} className="h-full w-auto" />
+          <DitherLogo className="h-full" />
         </div>
       </div>
     </section>

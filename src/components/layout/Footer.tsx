@@ -1,7 +1,7 @@
+import DitherLogo from '@/components/ui/DitherLogo';
 import { useState } from 'react';
 import { Globe, Instagram, Linkedin, Mail, MapPin, Phone } from 'lucide-react';
 import '@/lib/translateFix';
-import Logo from '@/components/ui/Logo';
 import Button from '@/components/ui/Button';
 import DotMap from '@/components/ui/DotMap';
 import { allHubs } from '@/data/globe';
@@ -106,7 +106,12 @@ export default function Footer() {
 
       <div className="container-x grid grid-cols-2 gap-x-6 gap-y-10 py-12 sm:gap-12 sm:py-14 lg:grid-cols-12 lg:py-16">
         <div className="col-span-2 sm:col-span-1 lg:col-span-3">
-          <Logo layout="stacked" height={80} />
+          <span role="img" aria-label="AGS Global Trade" className="inline-flex flex-col items-center text-white">
+            <DitherLogo className="w-[232px] mix-blend-screen" />
+            <span className="mt-[0.5em] whitespace-nowrap font-medium" style={{ fontSize: 19, letterSpacing: '0.42em', paddingLeft: '0.42em' }}>
+              GLOBAL TRADE
+            </span>
+          </span>
           <p className="mt-5 max-w-xs text-[16px] lg:text-[17px] leading-[1.7] text-white/60">
             A sourcing and supply company: we find, check, buy and ship the products your business needs.
           </p>

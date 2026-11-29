@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 0 540 186" width="1620" height="558">
+<defs>
+<mask id="cut" maskUnits="userSpaceOnUse" x="-10" y="0" width="540" height="186"><rect x="-10" y="0" width="540" height="186" fill="#fff"/><path d="M-8 174 C110 100 320 62 534 66 C330 82 150 124 -8 174 Z" fill="#000" stroke="#000" stroke-width="14" stroke-linejoin="round"/></mask>
+<linearGradient id="route" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#23408E"/><stop offset="0.55" stop-color="#3E5BB0"/><stop offset="1" stop-color="#7F9BEA"/></linearGradient>
+</defs>
+<g mask="url(#cut)"><polygon points="10,160 72,20 102,20 164,160 131,160 87,58 43,160" fill="#F3F5FA"/><path d="M309.5 50.1 A62 62 0 1 0 324 90 L268 90" fill="none" stroke="#F3F5FA" stroke-width="30"/><path d="M465.8 50.9 A45 27.5 0 1 0 425 90 A45 27.5 0 1 1 384.2 129.1" fill="none" stroke="#F3F5FA" stroke-width="30"/></g>
+<path d="M-8 174 C110 100 320 62 534 66 C330 82 150 124 -8 174 Z" fill="url(#route)"/>
+</svg>
