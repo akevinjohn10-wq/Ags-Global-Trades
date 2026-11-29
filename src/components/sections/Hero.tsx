@@ -4,6 +4,7 @@ import Button from '@/components/ui/Button';
 import Globe from '@/components/ui/Globe';
 import SplitText from '@/components/ui/SplitText';
 import SideRays from '@/components/ui/SideRays';
+import Particles from '@/components/ui/Particles';
 import { corridors, globeRegions, homeHub, type Hub } from '@/data/globe';
 import type { GlobeHandle } from '@/lib/globeEngine';
 import { onReady } from '@/lib/ready';
@@ -22,6 +23,7 @@ export default function Hero() {
   const copyRef = useRef<HTMLDivElement>(null);
   const skyRef = useRef<HTMLDivElement>(null);
   const raysRef = useRef<HTMLDivElement>(null);
+  const dustRef = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(false);
   const [stage, setStage] = useState(0);
   const [pinned, setPinned] = useState<Hub | null>(null);
@@ -63,6 +65,7 @@ export default function Hero() {
         copyRef.current.style.filter = c > 0.001 ? `blur(${(c * 6).toFixed(2)}px)` : '';
         copyRef.current.style.visibility = c >= 0.999 ? 'hidden' : '';
       }
+      if (dustRef.current) dustRef.current.style.opacity = String(Math.max(0, 1 - d / 0.5));
       if (raysRef.current) raysRef.current.style.opacity = String(Math.max(0, 1 - d / 0.5));
       // 2) after the zoom settles, a glow opens out from Delhi into the white page below
       if (skyRef.current) {
@@ -108,6 +111,38 @@ export default function Hero() {
             )}
           </div>
         </div>
+        {/* React Bits Particles: a slow drifting starfield in AGS blues, kept behind the globe
+            (a soft hole is cut where the globe sits, so the dots float around it, not over it) */}
+        <div
+          ref={dustRef}
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 z-[4] transition-opacity duration-[1600ms] ${entered ? '' : 'opacity-0'}`}
+          style={
+            wide
+              ? {
+                  maskImage: 'radial-gradient(circle 47vh at 66% 50%, transparent 90%, #000 100%)',
+                  WebkitMaskImage: 'radial-gradient(circle 47vh at 66% 50%, transparent 90%, #000 100%)',
+                }
+              : undefined
+          }
+        >
+          {entered && (
+            <Particles
+              particleColors={['#FFFFFF', '#A9BCFF', '#7F9BEA']}
+              particleCount={wide ? 220 : 110}
+              particleSpread={10}
+              speed={0.1}
+              particleBaseSize={90}
+              glow={0.5}
+              twinkle={0.35}
+              alphaParticles
+              moveParticlesOnHover={wide}
+              hoverEffect="parallax"
+              clickBurst={false}
+              pixelRatio={1.5}
+            />
+          )}
+        </div>
         {/* React Bits Side Rays: soft beams of light in the AGS blues, leaning toward the cursor */}
         <div
           ref={raysRef}
@@ -149,7 +184,7 @@ export default function Hero() {
             delay={150}
             stagger={110}
             text={'Sourced.\nChecked.\nDelivered.'}
-            className="sheen font-apple text-[13vw] font-semibold leading-[1.02] tracking-[-0.01em] sm:text-[9vw] lg:text-[5vw] 2xl:text-[96px] [&_.block:last-child]:text-sky"
+            className="sheen font-apple text-[10.5vw] font-semibold leading-[1.04] tracking-[-0.01em] sm:text-[7vw] lg:text-[3.8vw] 2xl:text-[72px] [&_.block:last-child]:text-sky"
           />
           <div className={`mt-7 max-w-md transition-all delay-700 duration-1000 ease-expo ${entered ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`}>
             <p className="font-apple-text text-[16px] font-light leading-[1.55] tracking-[-0.01em] text-white/75 sm:text-[18px]">
