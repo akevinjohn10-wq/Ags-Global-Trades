@@ -192,8 +192,6 @@ export default function Navbar() {
         data-open={open || undefined}
         className="sm-menu fixed inset-0 z-40 text-white"
       >
-        <div aria-hidden="true" className="sm-layer" style={{ background: '#3E5BB0' }} />
-        <div aria-hidden="true" className="sm-layer" style={{ background: '#23408E' }} />
         <div className="sm-panel overflow-y-auto" data-lenis-prevent>
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] opacity-70 [mask-image:linear-gradient(to_bottom,transparent,#000_30%)]">
           {open && <DotMap theme="night" hubs={allHubs} labels="none" density={8} label="World map with live routes from New Delhi" />}
@@ -211,7 +209,7 @@ export default function Navbar() {
                   <span className="sm-num font-mono text-[13px] lg:text-[14px] text-[#78a1e3] transition-colors group-hover:text-white">
                     {String(i + 1).padStart(2, '0')}
                   </span>
-                  <span className="font-display text-[40px] font-normal leading-none lg:font-light transition-[transform,color] duration-500 ease-expo group-hover:translate-x-3 group-hover:text-[#a9bcff] sm:text-[60px] lg:text-[54px] xl:text-[62px]">
+                  <span className="sm-apple text-[30px] font-semibold leading-[1.1] tracking-[-0.02em] transition-[transform,color] duration-500 ease-expo group-hover:translate-x-2 group-hover:text-[#a9bcff] sm:text-[40px] lg:text-[38px] xl:text-[42px]">
                     <Scramble text={link.label} />
                   </span>
                 </a>

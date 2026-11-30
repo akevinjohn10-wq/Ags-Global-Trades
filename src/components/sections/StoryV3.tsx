@@ -161,7 +161,8 @@ const KV_TRACK: (number[] | 0)[] = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 const KV_ANG = [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-3.7897,-7.5794,-11.3691,-15.1316,-18.9377,-22.6404,-26.4742,-29.6081,-32.7339,-35.5007,-38.1742,-39.9246,-41.0221,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879];
 // the cut-out truck (kv-truck.webp) is this box of the last frame; wheel turns are slowed to read clearly
 const KV_CUT = { x0: 300, y0: 270, x1: 1290, y1: 484 };
-const WHEEL_K = 0.14;
+const WHEEL_K = 0.35;
+const STRIP_TURN = 46; // radians the wheels turn while the services strip slides past
 const RISE_TRUCK = { x0: 57, x1: 1217, y0: 188, y1: 548 }; // our truck in the first camera-rise frame (1280 x 720)
 
 // ---------- world (top view) ----------
@@ -734,8 +735,11 @@ function StoryFilm() {
       void ch;
     }
     /** The truck's size everywhere after the clip: the clip's own truck length on screen / its top view's length. */
-    function truckZ() {
+    function sideZ() {
       return (((KV_TRUCK.x1 - KV_TRUCK.x0) / KV_W) * kvRect[2]) / TOP_LEN;
+    }
+    function truckZ() {
+      return Math.min(sideZ(), ((mobile ? 0.62 : 0.4) * vw) / TOP_LEN, (0.5 * vh) / TOP_LEN);
     }
     /** Lane dashes running along a horizontal band, offset by distance travelled. */
     function dashes(y: number, scale: number, travelled: number, alpha: number) {
@@ -797,7 +801,8 @@ function StoryFilm() {
         const t = easeIO(seg(p, [T.swapTruck[0], T.road[0]]));
         const [cx, cy, cw, ch] = kvRect;
         const sk = cw / KV_W;
-        const zS = truckZ();
+        const zSide = sideZ();
+        const zS = lerp(zSide, truckZ(), t);
         const c0x = cx + KV_TRUCK.x0 * sk;
         const c1x = cx + KV_TRUCK.x1 * sk;
         const c0y = cy + KV_TRUCK.y0 * sk;
@@ -810,11 +815,11 @@ function StoryFilm() {
         const ey = vh * (mobile ? 0.42 : 0.4);
         const mx = lerp(sMidX, ex + midOff * zS, t);
         const my = lerp(sMidY, ey, t);
-        const tip = ease(clamp((t - 0.15) / 0.55)); // 0 side-on .. 1 straight down
+        const tip = ease(clamp((t - 0.2) / 0.45)); // the cross-fade from the side view to the top view
         g!.fillStyle = BG;
         g!.fillRect(0, 0, vw, vh);
         // the band under the wheels moves with the truck and closes into the road around it
-        const edgeY = cy + KV_EDGE * ch + (my - sMidY);
+        const edgeY = my + (cy + KV_EDGE * ch - sMidY) * (zS / zSide);
         const bTop = lerp(edgeY, ey - (WR / 2) * zS, ease(clamp((t - 0.1) / 0.6)));
         const bBot = lerp(vh + 2, ey + (WR / 2) * zS, ease(clamp((t - 0.2) / 0.7)));
         g!.fillStyle = ROAD;
@@ -832,7 +837,7 @@ function StoryFilm() {
         }
         // the cut-out side view, flattening as the camera climbs over it; its wheels roll as it pulls away
         const cut = one['kv-truck'];
-        const aSide = 1 - ease(clamp((tip - 0.4) / 0.35));
+        const aSide = 1 - tip;
         const roll = (p - T.swapTruck[0]) * vw * 6;
         if (ready(cut) && aSide > 0.002) {
           const rw = (KV_CUT.x1 - KV_CUT.x0) * sk;
@@ -843,11 +848,11 @@ function StoryFilm() {
           g!.save();
           g!.globalAlpha = aSide;
           g!.translate(mx, my);
-          g!.scale(1, 1 - 0.6 * tip);
+          g!.scale(zS / zSide, zS / zSide);
           g!.translate(-sMidX, -sMidY);
           g!.drawImage(cut!, rx, ry, rw, rh);
           const rr = KV_WHEEL_R * sk;
-          const ang = KV_ANG[KV - 1] * WHEEL_K + roll / rr;
+          const ang = KV_ANG[KV - 1] * WHEEL_K + STRIP_TURN + roll / rr;
           for (const wx of KV_WHEELS) {
             const ox = cx + wx * sk;
             const oy = cy + KV_WHEEL_Y * sk;
@@ -863,12 +868,12 @@ function StoryFilm() {
           g!.restore();
         }
         // the top view opening up from a sliver, at the same size
-        const aTop = ease(clamp((tip - 0.3) / 0.4));
+        const aTop = tip;
         if (aTop > 0.002) {
           g!.save();
           g!.globalAlpha = aTop;
           g!.translate(mx, my);
-          g!.scale(zS, zS * lerp(0.3, 1, tip));
+          g!.scale(zS, zS);
           g!.translate(-midOff, 0);
           drawTopTruck(roll / zS);
           g!.restore();
@@ -918,7 +923,9 @@ function StoryFilm() {
             const tr = KV_TRACK[fi];
             if (tr && fr.naturalWidth) {
               const i0 = Math.floor(fF);
-              const ang = WHEEL_K * lerp(KV_ANG[i0] ?? 0, KV_ANG[Math.min(KV - 1, i0 + 1)] ?? 0, fF - i0);
+              const ang =
+                WHEEL_K * lerp(KV_ANG[i0] ?? 0, KV_ANG[Math.min(KV - 1, i0 + 1)] ?? 0, fF - i0) +
+                STRIP_TURN * clamp((p - T.clip[1]) / (T.swapTruck[0] - T.clip[1]));
               spinWheels(fr, tr[0], tr[1], tr[2], ang, cx, cy, cw, ch);
             }
             g!.restore();
@@ -1333,7 +1340,7 @@ function StoryFilm() {
 
         {/* 6. down the road: services with detail, either side */}
         <div ref={r('copy1')} className="container-x pointer-events-none absolute inset-0 z-[2] text-ink" style={{ opacity: 0, visibility: 'hidden' }}>
-          <ul className="grid h-full grid-cols-2 content-center gap-x-[46vw] gap-y-8 py-24 sm:gap-y-10 lg:gap-x-[42vw]">
+          <ul className="grid h-full grid-cols-2 content-center gap-x-[44vw] gap-y-8 py-24 sm:gap-y-10 lg:gap-x-[32vw]">
             {services.map((sv, i) => (
               <li
                 key={sv.title}
