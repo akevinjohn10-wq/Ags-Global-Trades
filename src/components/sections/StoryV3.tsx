@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BadgeCheck, Handshake, Receipt, Truck } from 'lucide-react';
 import { services } from '@/data/siteContent';
+import { onScrollFrame } from '@/lib/smoothScroll';
 
 /**
  * Services scroll story, frame by frame:
@@ -1168,7 +1169,7 @@ function StoryFilm() {
     size();
     const ro = new ResizeObserver(size);
     ro.observe(section);
-    window.addEventListener('scroll', onScroll, { passive: true });
+    const offScroll = onScrollFrame(update); // runs inside Lenis's frame, locked to the page
     window.addEventListener('resize', size);
     window.addEventListener('ags:product-open', onProduct);
     let early = 0;
@@ -1183,7 +1184,7 @@ function StoryFilm() {
       cancelAnimationFrame(raf);
       cancelAnimationFrame(seaRaf);
       ro.disconnect();
-      window.removeEventListener('scroll', onScroll);
+      offScroll();
       window.removeEventListener('resize', size);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

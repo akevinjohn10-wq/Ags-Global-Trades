@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { onScrollFrame } from '@/lib/smoothScroll';
 
 /** Thin blue reading-progress bar pinned to the top of the window. */
 export default function ScrollProgress() {
@@ -16,11 +17,11 @@ export default function ScrollProgress() {
       if (!raf) raf = requestAnimationFrame(update);
     };
     update();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    const offScroll = onScrollFrame(update); // runs inside Lenis's frame, locked to the page
     window.addEventListener('resize', onScroll);
     return () => {
       if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
+      offScroll();
       window.removeEventListener('resize', onScroll);
     };
   }, []);

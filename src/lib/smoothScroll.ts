@@ -3,23 +3,52 @@ import 'lenis/dist/lenis.css';
 
 /**
  * Smooth page scrolling (Lenis), in the spirit of the ClearPath template but a touch silkier:
- * a lower lerp for a longer, liquid glide, smooth wheel, touch left native. Stops itself while something sets overflow:hidden on <html> (menu, modals).
+ * a low lerp for a long, liquid glide on wheel and touch alike. Stops itself while something sets overflow:hidden on <html> (menu, modals).
  */
 let lenis: Lenis | null = null;
+
+// Lenis 1.3 drops its velocity to 0 every frame while the finger drags (sync-touch lerp of 1), so a
+// flick would stop dead on release. We track the finger ourselves and hand Lenis an iOS-style coast.
+const samples: { y: number; t: number }[] = [];
+function touchMomentum(e: TouchEvent): boolean {
+  if (e.type === 'touchstart' || e.type === 'touchmove') {
+    const t = e.targetTouches?.[0];
+    if (!t) return true;
+    if (e.type === 'touchstart') samples.length = 0;
+    samples.push({ y: t.clientY, t: performance.now() });
+    while (samples.length > 6) samples.shift();
+    return true;
+  }
+  if (e.type !== 'touchend' || !lenis) return true;
+  const now = performance.now();
+  const recent = samples.filter((p) => now - p.t < 110);
+  samples.length = 0;
+  if (recent.length < 2) return true;
+  const a = recent[0];
+  const b = recent[recent.length - 1];
+  const v = (a.y - b.y) / Math.max(8, b.t - a.t); // px per ms, + = scrolling down
+  if (Math.abs(v) < 0.12) return true;
+  const dist = Math.sign(v) * Math.min(Math.abs(v) * 380, window.innerHeight * 5);
+  const duration = Math.min(2.4, 0.9 + Math.abs(v) * 0.45);
+  lenis.scrollTo(lenis.targetScroll + dist, { duration, easing: (k: number) => 1 - Math.pow(1 - k, 3.4) });
+  (lenis as unknown as { isTouching: boolean }).isTouching = false;
+  return false; // we handled the release
+}
 
 export function initSmoothScroll() {
   if (lenis || typeof window === 'undefined') return lenis;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
   lenis = new Lenis({
-    lerp: 0.075,
+    lerp: 0.07,
     smoothWheel: true,
-    wheelMultiplier: 0.95,
+    wheelMultiplier: 1,
     touchMultiplier: 1,
     // Touch scrolling runs through Lenis too, so scroll-driven pieces (the flying logo, the films)
     // move in the same frame as the page on iPhone instead of trailing the native scroll.
     syncTouch: true,
-    syncTouchLerp: 0.085,
-    touchInertiaExponent: 1.7,
+    syncTouchLerp: 0.075,
+    touchInertiaExponent: 1.5,
+    virtualScroll: ({ event }) => (event.type.startsWith('touch') ? touchMomentum(event as TouchEvent) : true),
     autoRaf: true,
     autoToggle: true,
     anchors: true,
