@@ -150,6 +150,10 @@ const KV_W = 1920;
 const KV_H = 1080;
 const KV_EDGE = 0.4481; // the band's top edge (fraction of the frame height) once the camera has pulled back
 const KV_TRUCK = { x0: 314, x1: 1269, y0: 290, y1: 482 }; // the loaded truck in the last frame (1920 x 1080)
+// its wheel centres in the last frame (x), their height and the tyre radius, for spinning them
+const KV_WHEELS = [490, 565, 640, 972.5, 1187.5];
+const KV_WHEEL_Y = 459;
+const KV_WHEEL_R = 23;
 const RISE_TRUCK = { x0: 57, x1: 1217, y0: 188, y1: 548 }; // our truck in the first camera-rise frame (1280 x 720)
 
 // ---------- world (top view) ----------
@@ -162,6 +166,9 @@ const ARC = (Math.PI / 2) * R;
 const XS = A + R;
 const S_END = A + ARC + B;
 const BOX = { x: (56 - 639.5) * TS, y: (234 - 360) * TS, w: 856 * TS, h: 262 * TS };
+// the clip's truck is longer than this drawing's: its 40ft box is ~4x the cab's length, so the top view
+// is drawn this long (front of cab to back of box), which also matches its length/width from above
+const TOP_LEN = 1505 * TS;
 
 // ---------- timeline ----------
 const T = {
@@ -556,7 +563,8 @@ function StoryFilm() {
     const startLoading = () => {
       if (loading) return;
       loading = true;
-      for (const n of ['truck-top-cab', 'truck-top-box']) one[n] = img(V(`${n}.webp`));
+      one['truck-top-cab'] = img(V('truck-top-cab.webp'));
+      one['truck-top-box'] = img(V('truck-top-box-s.webp')); // silver, like the clip's container
       kvF[0] = img(V(`kv${dir()}/000.webp`)); // the first frame first, so the scene never opens empty
       // the band below the clip is filled in the clip's own (decoded) black, so no seam shows on phones
       kvF[0].addEventListener('load', () => {
@@ -662,6 +670,35 @@ function StoryFilm() {
       g!.drawImage(im!, x, y, w, h);
       g!.globalAlpha = 1;
     }
+    /** The clip's truck seen from above (stage units, centred, facing east): a long silver 40ft box on a black
+     *  cab, tyres peeking out at the sides with their tread rolling by `roll` (distance driven). */
+    function drawTopTruck(roll: number) {
+      const front = (1217 - 639.5) * TS;
+      const back = front - TOP_LEN;
+      const half = (BOX.h / 2);
+      // chassis rails
+      g!.fillStyle = '#1f2125';
+      g!.fillRect(back + 40, -60, front - back - 380, 34);
+      g!.fillRect(back + 40, 26, front - back - 380, 34);
+      // tyres (axle positions taken from the clip's side view)
+      const tl = 92 * TS;
+      const tw = 30 * TS;
+      for (const f of [0.085, 0.31, 0.658, 0.737, 0.816]) {
+        const x = front - f * TOP_LEN - tl / 2;
+        for (const y of [-half - tw * 0.55, half - tw * 0.45]) {
+          g!.fillStyle = '#16181b';
+          g!.fillRect(x, y, tl, tw);
+          g!.fillStyle = 'rgba(255,255,255,0.10)';
+          const step = 22;
+          const off = ((roll % step) + step) % step;
+          for (let k = -off; k < tl; k += step) if (k >= 0) g!.fillRect(x + tl - k - 5, y + 3, 5, tw - 6);
+        }
+      }
+      if (ready(one['truck-top-cab'])) g!.drawImage(one['truck-top-cab'], -639.5 * TS, -360 * TS, 1280 * TS, 714 * TS);
+      // the container: as long as the clip's (it is a 40ft box), silver like it
+      const boxW = TOP_LEN - (front - (BOX.x + BOX.w));
+      if (ready(one['truck-top-box'])) g!.drawImage(one['truck-top-box'], back, BOX.y, boxW, BOX.h);
+    }
     /** Lane dashes running along a horizontal band, offset by distance travelled. */
     function dashes(y: number, scale: number, travelled: number, alpha: number) {
       if (alpha <= 0.01) return;
@@ -732,13 +769,13 @@ function StoryFilm() {
         // where the road scene picks the truck up (its top-down drawing, at the stage camera)
         const hx = OX + TRUCK_C.x * K;
         const hy = OY + TRUCK_C.y * K;
-        const topLen = TL * K;
+        const topLen = TOP_LEN * K;
         // one camera: centre and size travel together from the side shot to the road framing
         const mx = lerp(sideMidX, hx, t);
         const my = lerp(sideMidY, hy, t);
         const len = lerp(sideLen, topLen, t);
         const k = len / sideLen; // scale for the side shot
-        const kz = len / TL; // scale for the top-down truck
+        const kz = len / TOP_LEN; // scale for the top-down truck
         const tip = ease(clamp((t - 0.18) / 0.5)); // 0 side-on .. 1 straight down
         g!.fillStyle = BG;
         g!.fillRect(0, 0, vw, vh);
@@ -762,6 +799,23 @@ function StoryFilm() {
           g!.scale(k, k * (1 - 0.55 * tip));
           g!.translate(-sideMidX, -sideMidY);
           g!.drawImage(fr, cx, cy, cw, ch);
+          // the wheels turn as the truck moves off (each rim is lifted from the frame and spun in place)
+          const nk = fr.naturalWidth / KV_W;
+          const sk = cw / KV_W;
+          const ang = travelled / (k * KV_WHEEL_R * sk);
+          for (const wx of KV_WHEELS) {
+            const ox = cx + wx * sk;
+            const oy = cy + KV_WHEEL_Y * sk;
+            const rr = KV_WHEEL_R * sk;
+            g!.save();
+            g!.beginPath();
+            g!.arc(ox, oy, rr, 0, Math.PI * 2);
+            g!.clip();
+            g!.translate(ox, oy);
+            g!.rotate(ang);
+            g!.drawImage(fr, (wx - KV_WHEEL_R) * nk, (KV_WHEEL_Y - KV_WHEEL_R) * nk, 2 * KV_WHEEL_R * nk, 2 * KV_WHEEL_R * nk, -rr, -rr, 2 * rr, 2 * rr);
+            g!.restore();
+          }
           g!.restore();
         }
         // top-down view, opening up from a sliver to its full width
@@ -771,11 +825,7 @@ function StoryFilm() {
           g!.globalAlpha = aTop;
           g!.translate(mx, my);
           g!.scale(kz, kz * lerp(0.35, 1, tip));
-          g!.fillStyle = '#2a2d33';
-          g!.fillRect(BOX.x + 30, -60, BOX.w - 60, 34);
-          g!.fillRect(BOX.x + 30, 26, BOX.w - 60, 34);
-          if (ready(one['truck-top-cab'])) g!.drawImage(one['truck-top-cab'], -639.5 * TS, -360 * TS, 1280 * TS, 714 * TS);
-          if (ready(one['truck-top-box'])) g!.drawImage(one['truck-top-box'], BOX.x, BOX.y, BOX.w, BOX.h);
+          drawTopTruck(travelled / kz);
           g!.restore();
         }
       } else if (p < T.rise[0]) {
@@ -917,11 +967,7 @@ function StoryFilm() {
         // the truck rides the page: it goes up and away with it as the ship comes in underneath
         g!.translate(px, py);
         g!.rotate(hd);
-        g!.fillStyle = '#2a2d33';
-        g!.fillRect(BOX.x + 30, -60, BOX.w - 60, 34);
-        g!.fillRect(BOX.x + 30, 26, BOX.w - 60, 34);
-        if (ready(one['truck-top-cab'])) g!.drawImage(one['truck-top-cab'], -639.5 * TS, -360 * TS, 1280 * TS, 714 * TS);
-        if (ready(one['truck-top-box'])) g!.drawImage(one['truck-top-box'], BOX.x, BOX.y, BOX.w, BOX.h);
+        drawTopTruck(s);
         g!.restore();
       }
 

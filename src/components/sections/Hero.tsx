@@ -156,6 +156,10 @@ export default function Hero() {
           const cy = e * vh - ry;
           const st = (k: number) => `${(k * rx).toFixed(1)}px`;
           hz.style.display = '';
+          // only the rising bottom arc: the ellipse's top half (a second band higher up) is masked away
+          const m = `linear-gradient(to bottom, transparent ${cy.toFixed(1)}px, #000 ${(cy + ry * 0.6).toFixed(1)}px)`;
+          hz.style.maskImage = m;
+          hz.style.webkitMaskImage = m;
           // a soft, light AGS blue (no deep cobalt), fully white well before About's top edge
           hz.style.background = `radial-gradient(${rx.toFixed(1)}px ${ry.toFixed(1)}px at 50% ${cy.toFixed(1)}px, rgba(255,255,255,0) 0px, rgba(240,244,255,0) ${st(0.97)}, rgba(226,233,255,0.75) ${st(1)}, #cfdafc ${st(1.06)}, #b4c4f6 ${st(1.14)}, #9fb3f0 ${st(1.22)}, #b8c7f6 ${st(1.32)}, #d9e2fc ${st(1.44)}, #f1f5fe ${st(1.56)}, #ffffff ${st(1.66)})`;
         }
