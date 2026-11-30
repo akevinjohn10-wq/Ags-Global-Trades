@@ -154,6 +154,11 @@ const KV_TRUCK = { x0: 314, x1: 1269, y0: 290, y1: 482 }; // the loaded truck in
 const KV_WHEELS = [490, 565, 640, 972.5, 1187.5];
 const KV_WHEEL_Y = 459;
 const KV_WHEEL_R = 23;
+// where the truck is in every clip frame (found by matching its wheels): the left edge and top of its rear
+// axle group, and its scale against the last frame (0 = not in shot yet), and how far its wheels have
+// turned by then (radians: negative while it backs in, then still while it is loaded)
+const KV_TRACK: (number[] | 0)[] = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,[1925.0,808.0,1.545],[1790.3,808.0,1.545],[1655.7,808.0,1.545],[1521.0,808.0,1.545],[1386.0,807.0,1.56],[1249.0,807.0,1.565],[1117.0,807.0,1.55],[979.0,807.0,1.565],[868.0,807.0,1.54],[758.0,808.0,1.53],[660.0,807.0,1.54],[565.0,808.0,1.545],[503.0,808.0,1.54],[464.0,807.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,808.0,1.545],[451.0,803.0,1.54],[451.0,795.0,1.53],[451.0,782.0,1.515],[452.0,767.0,1.49],[453.0,749.0,1.46],[453.0,729.0,1.44],[453.0,707.0,1.41],[453.0,684.0,1.37],[455.0,657.7,1.325],[457.0,631.3,1.28],[459.0,605.0,1.235],[457.0,541.0,1.155],[458.0,509.0,1.115],[457.0,484.0,1.075],[456.0,460.0,1.045],[455.0,443.0,1.02],[455.0,432.0,1.005],[455.0,428.0,1.0],[455.0,428.0,1.0],[455.0,428.0,1.0],[455.0,428.0,1.0],[455.0,428.0,1.0],[455.0,428.0,1.0],[455.0,428.0,1.0]];
+const KV_ANG = [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-3.7897,-7.5794,-11.3691,-15.1316,-18.9377,-22.6404,-26.4742,-29.6081,-32.7339,-35.5007,-38.1742,-39.9246,-41.0221,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879,-41.3879];
 const RISE_TRUCK = { x0: 57, x1: 1217, y0: 188, y1: 548 }; // our truck in the first camera-rise frame (1280 x 720)
 
 // ---------- world (top view) ----------
@@ -699,6 +704,30 @@ function StoryFilm() {
       const boxW = TOP_LEN - (front - (BOX.x + BOX.w));
       if (ready(one['truck-top-box'])) g!.drawImage(one['truck-top-box'], back, BOX.y, boxW, BOX.h);
     }
+    /** Spin the truck's wheels in a clip frame: each rim is lifted from the frame and turned in place.
+     *  (x0, y0, sc) place the truck in that frame, relative to the last frame; [cx, cy, cw, ch] is the frame on screen. */
+    function spinWheels(fr: HTMLImageElement, x0: number, y0: number, sc: number, ang: number, cx: number, cy: number, cw: number, ch: number) {
+      const nk = fr.naturalWidth / KV_W;
+      const sk = cw / KV_W;
+      const rS = KV_WHEEL_R * sc; // radius in frame pixels
+      for (const wx of KV_WHEELS) {
+        const fx = x0 + (wx - 455) * sc;
+        const fy = y0 + (KV_WHEEL_Y - 428) * sc;
+        if (fx < -rS || fx > KV_W + rS) continue;
+        const ox = cx + fx * sk;
+        const oy = cy + fy * sk;
+        const rr = rS * sk;
+        g!.save();
+        g!.beginPath();
+        g!.arc(ox, oy, rr, 0, Math.PI * 2);
+        g!.clip();
+        g!.translate(ox, oy);
+        g!.rotate(ang);
+        g!.drawImage(fr, (fx - rS) * nk, (fy - rS) * nk, 2 * rS * nk, 2 * rS * nk, -rr, -rr, 2 * rr, 2 * rr);
+        g!.restore();
+      }
+      void ch;
+    }
     /** Lane dashes running along a horizontal band, offset by distance travelled. */
     function dashes(y: number, scale: number, travelled: number, alpha: number) {
       if (alpha <= 0.01) return;
@@ -799,23 +828,8 @@ function StoryFilm() {
           g!.scale(k, k * (1 - 0.55 * tip));
           g!.translate(-sideMidX, -sideMidY);
           g!.drawImage(fr, cx, cy, cw, ch);
-          // the wheels turn as the truck moves off (each rim is lifted from the frame and spun in place)
-          const nk = fr.naturalWidth / KV_W;
-          const sk = cw / KV_W;
-          const ang = travelled / (k * KV_WHEEL_R * sk);
-          for (const wx of KV_WHEELS) {
-            const ox = cx + wx * sk;
-            const oy = cy + KV_WHEEL_Y * sk;
-            const rr = KV_WHEEL_R * sk;
-            g!.save();
-            g!.beginPath();
-            g!.arc(ox, oy, rr, 0, Math.PI * 2);
-            g!.clip();
-            g!.translate(ox, oy);
-            g!.rotate(ang);
-            g!.drawImage(fr, (wx - KV_WHEEL_R) * nk, (KV_WHEEL_Y - KV_WHEEL_R) * nk, 2 * KV_WHEEL_R * nk, 2 * KV_WHEEL_R * nk, -rr, -rr, 2 * rr, 2 * rr);
-            g!.restore();
-          }
+          // the wheels roll forward as it drives off (carrying on from where they stopped in the clip)
+          spinWheels(fr, 455, 428, 1, KV_ANG[KV - 1] + travelled / (k * KV_WHEEL_R * (cw / KV_W)), cx, cy, cw, ch);
           g!.restore();
         }
         // top-down view, opening up from a sliver to its full width
@@ -832,7 +846,8 @@ function StoryFilm() {
         // 1-4. one scrubbed clip: the stacker loads the truck and the camera pulls back onto the band.
         //      The vehicles are never drawn or moved in code here: all their motion is in the frames.
         const [cx, cy, cw, ch] = kvRect;
-        const fi = Math.round(seg(p, T.clip) * (KV - 1));
+        const fF = seg(p, T.clip) * (KV - 1);
+        const fi = Math.round(fF);
         const fr = frame(kvF, fi, 0, KV - 1);
         // the clip's truck in the last frame, on screen, and ours at the start of the rise
         const [rx, ry, rw, rh] = R_(RISE);
@@ -868,6 +883,13 @@ function StoryFilm() {
             g!.scale(sx, sy);
             g!.translate(-c1x, -c1y);
             g!.drawImage(fr, cx, cy, cw, ch);
+            // the truck's wheels roll as it backs in (and stop when it stops)
+            const tr = KV_TRACK[fi];
+            if (tr && fr.naturalWidth) {
+              const i0 = Math.floor(fF);
+              const ang = lerp(KV_ANG[i0] ?? 0, KV_ANG[Math.min(KV - 1, i0 + 1)] ?? 0, fF - i0);
+              spinWheels(fr, tr[0], tr[1], tr[2], ang, cx, cy, cw, ch);
+            }
             g!.restore();
           }
         }
