@@ -16,7 +16,7 @@ interface SectionHeadingProps {
  * the way unitedcarriers.com lays out its section openers.
  */
 export default function SectionHeading({
-  eyebrow,
+  eyebrow: _eyebrow,
   title,
   description,
   align = 'left',
@@ -25,15 +25,12 @@ export default function SectionHeading({
 }: SectionHeadingProps) {
   const titleColor = tone === 'light' ? 'text-white' : 'text-ink';
   const descColor = tone === 'light' ? 'text-white/70' : 'text-muted';
-  const titleClass = `mt-5 text-[32px] font-medium leading-[1.02] sm:text-[48px] lg:text-[64px] ${titleColor}`;
+  const titleClass = `text-[32px] font-medium leading-[1.02] sm:text-[48px] lg:text-[64px] ${titleColor}`;
 
   if (align === 'split') {
     return (
       <div className={`grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12 ${className}`}>
         <div className="lg:col-span-8">
-          <Reveal>
-            <p className={`eyebrow ${tone === 'light' ? 'eyebrow-light' : ''}`}>{eyebrow}</p>
-          </Reveal>
           <SplitText as="h2" text={title} stagger={60} className={titleClass} />
         </div>
         {description && (
@@ -48,9 +45,6 @@ export default function SectionHeading({
   const alignClass = align === 'center' ? 'mx-auto text-center' : '';
   return (
     <div className={`max-w-3xl ${alignClass} ${className}`}>
-      <Reveal>
-        <p className={`eyebrow ${tone === 'light' ? 'eyebrow-light' : ''}`}>{eyebrow}</p>
-      </Reveal>
       <SplitText as="h2" text={title} stagger={60} className={titleClass} />
       {description && (
         <Reveal delay={200}>

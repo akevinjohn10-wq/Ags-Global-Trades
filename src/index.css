@@ -44,8 +44,16 @@
   }
 
   /* Mono caps label with the "blue square" mark */
+  /* The small "■ LABEL" lines above headings are switched off site-wide */
   .eyebrow {
+    display: none !important;
     @apply inline-flex items-center gap-3 font-mono text-[13px] font-medium uppercase tracking-eyebrow text-muted lg:text-[14px];
+  }
+
+  /* close the gap the hidden label leaves above its heading */
+  .eyebrow + *,
+  :where(*:has(> .eyebrow:only-child)) + * {
+    margin-top: 0 !important;
   }
 
   .eyebrow::before {
