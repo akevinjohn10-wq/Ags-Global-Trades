@@ -54,6 +54,11 @@ function toneUnderHeader(header: HTMLElement | null): 'dark' | 'light' {
 /** Header: Apple-style global nav bar, and a full-screen "Menu" overlay. */
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  // tell the page the menu is open (the big hero logo fades out so it never sits over the menu)
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-menu-open', open);
+    return () => document.documentElement.removeAttribute('data-menu-open');
+  }, [open]);
   const [tone, setTone] = useState<'dark' | 'light'>('dark');
   const [shown, setShown] = useState(false);
   const headerRef = useRef<HTMLElement>(null);

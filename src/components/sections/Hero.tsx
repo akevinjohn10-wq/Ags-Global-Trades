@@ -425,7 +425,7 @@ export default function Hero() {
       <div
         ref={flyRef}
         aria-hidden="true"
-        className={`pointer-events-none fixed left-0 top-0 z-[60] origin-top-left transition-[opacity] duration-700 ${entered ? '' : 'opacity-0'}`}
+        className={`hero-fly pointer-events-none fixed left-0 top-0 z-[60] origin-top-left transition-[opacity] duration-700 ${entered ? '' : 'opacity-0'}`}
         style={{ willChange: 'transform', opacity: 0 }}
       >
         <div className="h-[64px] sm:h-[88px] lg:h-[104px]">
