@@ -31,7 +31,7 @@ export default function GlobalReach() {
   };
 
   return (
-    <section id="network" className="section-y scroll-mt-24 overflow-hidden bg-mist">
+    <section id="network" className="scroll-mt-24 overflow-hidden bg-mist pb-16 pt-6 sm:pb-28 sm:pt-10 lg:pb-36 lg:pt-12">
       <div className="container-x">
         <SectionHeading
           align="split"

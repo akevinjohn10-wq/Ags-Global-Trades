@@ -29,7 +29,7 @@ function CountUp({ to, play }: { to: number; play: boolean }) {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [play, to]);
-  return <>{String(n).padStart(2, '0')}</>;
+  return <>{n}</>;
 }
 
 /** White statement block right after the hero dive: scroll-lit headline, mission and quick facts. */
@@ -50,13 +50,13 @@ export default function Statement() {
           />
           <div className="mt-10 grid gap-6 sm:mt-12 sm:grid-cols-2">
             <Reveal className="border-t border-ink/10 pt-5">
-              <h3 className="flex items-center gap-3 font-display text-[24px] font-medium tracking-[-0.02em] text-ink sm:text-[28px]"><span className="h-2 w-2 bg-accent" aria-hidden="true" />Our mission</h3>
+              <h3 className="font-display text-[22px] font-medium tracking-[-0.02em] text-ink sm:text-[26px]">Our mission</h3>
               <p className="mt-3 text-[17px] leading-[1.65] text-muted lg:text-[18px]">
                 To make sourcing simple, transparent, and reliable for businesses of every size.
               </p>
             </Reveal>
             <Reveal delay={100} className="border-t border-ink/10 pt-5">
-              <h3 className="flex items-center gap-3 font-display text-[24px] font-medium tracking-[-0.02em] text-ink sm:text-[28px]"><span className="h-2 w-2 bg-accent" aria-hidden="true" />Our values</h3>
+              <h3 className="font-display text-[22px] font-medium tracking-[-0.02em] text-ink sm:text-[26px]">Our values</h3>
               <p className="mt-3 text-[17px] leading-[1.65] text-muted lg:text-[18px]">
                 Integrity, precision, and long-term partnerships guide every order we handle.
               </p>
@@ -65,7 +65,7 @@ export default function Statement() {
 
           {/* Leadership */}
           <Reveal delay={150} className="mt-10 border-t border-ink/10 pt-5">
-            <h3 className="flex items-center gap-3 font-display text-[24px] font-medium tracking-[-0.02em] text-ink sm:text-[28px]"><span className="h-2 w-2 bg-accent" aria-hidden="true" />Leadership</h3>
+            <h3 className="font-display text-[22px] font-medium tracking-[-0.02em] text-ink sm:text-[26px]">Leadership</h3>
             <FounderCards />
           </Reveal>
         </div>

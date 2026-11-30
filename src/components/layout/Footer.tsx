@@ -184,7 +184,7 @@ export default function Footer() {
             </li>
           </ul>
           <p className="mono-caps mt-6 text-white/40">Hours · {contactDetails.hours}</p>
-          <p className="mt-6 text-[14px] lg:text-[15px] leading-[1.7] text-white/40">{productCategories.length} product categories · {services.length} services</p>
+          <p className="mt-6 text-[14px] lg:text-[15px] leading-[1.7] text-white/60">{productCategories.length} product categories · {services.length} services</p>
         </div>
       </div>
 
