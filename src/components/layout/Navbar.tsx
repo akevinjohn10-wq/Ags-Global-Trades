@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { Linkedin, Mail, Phone } from 'lucide-react';
 import { LogoMark } from '@/components/ui/Logo';
@@ -145,23 +146,33 @@ export default function Navbar() {
                 <Scramble text={link.label} />
               </a>
             ))}
-            <div className="flex items-center gap-1 md:contents">
+            <div className="mr-[76px] flex items-center gap-1 md:mr-0 md:contents">
               <a href={tel} aria-label={`Call ${contactDetails.phone}`} className="flex h-11 w-9 items-center justify-center opacity-80 transition-opacity hover:opacity-100 md:w-auto md:px-2">
                 <Phone size={17} strokeWidth={1.4} aria-hidden="true" />
               </a>
-              <button
-                type="button"
-                onClick={() => setOpen((v) => !v)}
-                aria-expanded={open}
-                aria-controls="site-menu"
-                aria-label={open ? 'Close menu' : 'Open menu'}
-                className="flex h-11 items-center pl-2 opacity-80 transition-opacity hover:opacity-100 md:px-2"
-              >
-                <Scramble text={open ? 'Close' : 'Menu'} />
-              </button>
             </div>
           </nav>
         </div>
+        {/* the menu toggle sits in the top-right corner: Menu / Close rolls over, the plus turns into a cross */}
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls="site-menu"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          className={`sm-toggle2 absolute right-4 top-0 z-10 flex h-11 items-center gap-2 text-[14px] leading-none tracking-[-0.01em] opacity-90 transition-[color,opacity] duration-700 hover:opacity-100 sm:right-6 lg:right-9 ${tone === 'light' && !open ? 'text-[#1d1d1f]' : 'text-[#e8e8ed]'}`}
+          data-open={open || undefined}
+          style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif' }}
+        >
+          <span className="sm-roll" aria-hidden="true">
+            <span>Menu</span>
+            <span>Close</span>
+          </span>
+          <span className="sm-plus" aria-hidden="true">
+            <i />
+            <i />
+          </span>
+        </button>
         {/* the logo stands on its own at the top left, lined up with the page content */}
         <div className="container-x pointer-events-none absolute inset-x-0 top-0 flex h-11 items-center">
           <a id="nav-logo" href="#home" aria-label="AGS Global Trade home" className="pointer-events-auto mt-2 opacity-95 hover:opacity-100">
@@ -178,31 +189,29 @@ export default function Navbar() {
         aria-label="Site menu"
         aria-hidden={!open}
         data-lenis-prevent
-        className={`fixed inset-0 z-40 overflow-y-auto bg-ink text-white transition-[clip-path,visibility] duration-[900ms] ease-expo ${
-          open ? 'visible [clip-path:inset(0_0_0_0)]' : 'invisible [clip-path:inset(0_0_100%_0)]'
-        }`}
+        data-open={open || undefined}
+        className="sm-menu fixed inset-0 z-40 text-white"
       >
+        <div aria-hidden="true" className="sm-layer" style={{ background: '#3E5BB0' }} />
+        <div aria-hidden="true" className="sm-layer" style={{ background: '#23408E' }} />
+        <div className="sm-panel overflow-y-auto" data-lenis-prevent>
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] opacity-70 [mask-image:linear-gradient(to_bottom,transparent,#000_30%)]">
           {open && <DotMap theme="night" hubs={allHubs} labels="none" density={8} label="World map with live routes from New Delhi" />}
         </div>
         <div className="container-x relative grid min-h-full gap-12 pb-12 pt-40 lg:grid-cols-12 lg:items-center lg:pt-28">
           <ul className="lg:col-span-6">
             {navLinks.map((link, i) => (
-              <li key={link.href} className="overflow-hidden border-b border-white/10">
+              <li key={link.href} className="overflow-hidden border-b border-white/10" style={{ ['--i' as string]: i } as React.CSSProperties}>
                 <a
                   href={link.href}
                   tabIndex={open ? 0 : -1}
                   onClick={() => setOpen(false)}
-                  className="group flex items-baseline gap-5 py-3 sm:gap-8 sm:py-4 lg:gap-6 lg:py-3"
-                  style={{
-                    transform: open ? 'none' : 'translateY(100%)',
-                    transition: `transform 0.9s cubic-bezier(0.16,1,0.3,1) ${open ? 200 + i * 60 : 0}ms`,
-                  }}
+                  className="sm-item group flex items-baseline gap-5 py-2.5 sm:gap-8 sm:py-3 lg:gap-6 lg:py-2.5"
                 >
-                  <span className="font-mono text-[13px] lg:text-[14px] text-white/40 transition-colors group-hover:text-accent2">
+                  <span className="sm-num font-mono text-[13px] lg:text-[14px] text-[#78a1e3] transition-colors group-hover:text-white">
                     {String(i + 1).padStart(2, '0')}
                   </span>
-                  <span className="font-display text-[34px] font-normal leading-none lg:font-light transition-transform duration-500 ease-expo group-hover:translate-x-3 sm:text-[56px] lg:text-[34px] xl:text-[38px]">
+                  <span className="font-display text-[40px] font-normal leading-none lg:font-light transition-[transform,color] duration-500 ease-expo group-hover:translate-x-3 group-hover:text-[#a9bcff] sm:text-[60px] lg:text-[54px] xl:text-[62px]">
                     <Scramble text={link.label} />
                   </span>
                 </a>
@@ -211,7 +220,7 @@ export default function Navbar() {
           </ul>
           <div
             className="flex flex-col justify-end gap-8 lg:col-span-3 lg:col-start-10"
-            style={{ opacity: open ? 1 : 0, transition: `opacity 0.8s ease ${open ? 600 : 0}ms` }}
+            style={{ opacity: open ? 1 : 0, transform: open ? 'none' : 'translateY(25px)', transition: `opacity 0.55s ease ${open ? 520 : 0}ms, transform 0.55s cubic-bezier(0.16,1,0.3,1) ${open ? 520 : 0}ms` }}
           >
             <div>
               <p className="eyebrow eyebrow-light">Get in touch</p>
@@ -237,6 +246,7 @@ export default function Navbar() {
               Request a quote
             </Button>
           </div>
+        </div>
         </div>
       </div>
     </>
