@@ -138,7 +138,7 @@ export default function Navbar() {
         <div className="bg-transparent">
           <nav
             aria-label="Primary"
-            className={`mx-auto flex h-11 max-w-[1024px] items-center justify-end px-4 md:justify-between md:pl-[max(22px,calc(170px_-_(100vw_-_1024px)/2))] text-[14px] leading-none tracking-[-0.01em] antialiased transition-colors duration-700 ease-out sm:px-[22px] ${tone === 'light' && !open ? 'text-[#1d1d1f]' : 'text-[#e8e8ed]'}`}
+            className={`mx-auto flex h-11 max-w-[1024px] items-center justify-end px-4 md:justify-between md:!pr-[104px] 2xl:!pr-[22px] md:pl-[max(22px,calc(170px_-_(100vw_-_1024px)/2))] text-[14px] leading-none tracking-[-0.01em] antialiased transition-colors duration-700 ease-out sm:px-[22px] ${tone === 'light' && !open ? 'text-[#1d1d1f]' : 'text-[#e8e8ed]'}`}
             style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif' }}
           >
             {navLinks.slice(1).map((link) => (
