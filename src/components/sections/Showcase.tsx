@@ -135,6 +135,9 @@ function Marquee({ slides, push }: { slides: Slide[]; push: React.MutableRefObje
     let raf = 0;
     let visible = true;
     let last = performance.now();
+    let half = track.scrollWidth / 2;
+    const ro = new ResizeObserver(() => (half = track.scrollWidth / 2));
+    ro.observe(track);
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       if (!visible) {
@@ -156,7 +159,6 @@ function Marquee({ slides, push }: { slides: Slide[]; push: React.MutableRefObje
           if (!reduce) s.offset -= SPEED * k;
         }
       }
-      const half = track.scrollWidth / 2;
       if (half > 0) {
         while (s.offset <= -half) s.offset += half;
         while (s.offset > 0) s.offset -= half;
@@ -168,6 +170,7 @@ function Marquee({ slides, push }: { slides: Slide[]; push: React.MutableRefObje
     io.observe(track);
     return () => {
       cancelAnimationFrame(raf);
+      ro.disconnect();
       io.disconnect();
     };
   }, [slides, push]);
@@ -219,7 +222,7 @@ function Marquee({ slides, push }: { slides: Slide[]; push: React.MutableRefObje
       >
         {all.map((s, i) => (
           <figure key={`${s.src}-${i}`} aria-hidden={i >= slides.length} className="relative h-80 w-56 flex-shrink-0 overflow-hidden rounded-2xl bg-mist sm:h-[30rem] sm:w-80">
-            <img src={s.src} alt={i < slides.length ? s.title : ''} loading="lazy" draggable={false} className="pointer-events-none h-full w-full object-cover" style={s.pos ? { objectPosition: s.pos } : undefined} />
+            <img src={s.src} alt={i < slides.length ? s.title : ''} loading={i < 6 ? "eager" : "lazy"} decoding="async" draggable={false} className="pointer-events-none h-full w-full object-cover" style={s.pos ? { objectPosition: s.pos } : undefined} />
             <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#070E2E]/90 via-[#070E2E]/45 to-transparent px-4 pb-4 pt-16 text-white sm:px-5 sm:pb-5">
               <p className="font-apple text-[17px] font-semibold leading-tight tracking-[-0.01em] sm:text-[19px]">{s.title}</p>
               <p className="font-apple-text mt-1 text-[13px] leading-snug text-white/75 sm:text-[14px]">{s.line}</p>
@@ -253,8 +256,53 @@ export default function Showcase() {
       if (was < 0.4 && o >= 0.4) push.current -= 26;
       was = o;
     };
-    raf = requestAnimationFrame(watch);
-    return () => cancelAnimationFrame(raf);
+    // only watch while the section is near the screen (no idle loop elsewhere on the page)
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting && !raf) raf = requestAnimationFrame(watch);
+        else if (!e.isIntersecting && raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      },
+      { rootMargin: '200px' },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  // As the section comes near, fetch and decode every category's photos in idle time, so switching
+  // categories shows them at once instead of popping in.
+  useEffect(() => {
+    const el = innerRef.current;
+    if (!el) return;
+    let done = false;
+    const idle = (fn: () => void) =>
+      'requestIdleCallback' in window ? (window as any).requestIdleCallback(fn, { timeout: 2000 }) : window.setTimeout(fn, 200);
+    const warm = () => {
+      if (done) return;
+      done = true;
+      const srcs = [...new Set(CATEGORIES.flatMap((c) => c.slides.map((sl) => sl.src)))];
+      let i = 0;
+      const step = () => {
+        const batch = srcs.slice(i, i + 4);
+        i += 4;
+        batch.forEach((src) => {
+          const im = new Image();
+          im.decoding = 'async';
+          im.src = src;
+          im.decode?.().catch(() => {});
+        });
+        if (i < srcs.length) idle(step);
+      };
+      idle(step);
+    };
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (warm(), io.disconnect()), { rootMargin: '150% 0px' });
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   const go = (to: number) => {

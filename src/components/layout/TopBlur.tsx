@@ -4,7 +4,9 @@
  * masked to its own band, strongest at the very top. Kept to five layers and on its own GPU layer
  * so it stays cheap while the page scrolls.
  */
-const LAYERS = [1, 2, 4, 8, 16];
+// Each backdrop blur re-samples the page every scroll frame, so keep the stack short (fewer on touch screens).
+const COARSE = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none)').matches;
+const LAYERS = COARSE ? [3, 12] : [2, 6, 14];
 const STEP = 100 / LAYERS.length;
 
 export default function TopBlur({ tone, hidden }: { tone: 'dark' | 'light'; hidden?: boolean }) {

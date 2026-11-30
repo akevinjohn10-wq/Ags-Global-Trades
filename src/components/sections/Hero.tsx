@@ -37,6 +37,7 @@ export default function Hero() {
   const [entered, setEntered] = useState(false);
   const [settled, setSettled] = useState(false);
   const [stage, setStage] = useState(0);
+  const stageRef = useRef(0);
   const [pinned, setPinned] = useState<Hub | null>(null);
   const controls = useRef<GlobeHandle | null>(null);
   const pinnedRegion = pinned ? (pinned.name === homeHub.name ? 'Home base' : 'Sourcing & delivery') : '';
@@ -112,7 +113,11 @@ export default function Hero() {
       const span = el.offsetHeight - window.innerHeight;
       const p = span > 0 ? Math.min(1, Math.max(0, (window.scrollY - el.offsetTop) / span)) : 0;
       // the copy fades over the first 12% and the dive starts straight after (no pause on a still globe)
-      setStage(Math.min(STAGES.length - 1, Math.floor((p / 0.12) * STAGES.length)));
+      const st = Math.min(STAGES.length - 1, Math.floor((p / 0.12) * STAGES.length));
+      if (st !== stageRef.current) {
+        stageRef.current = st; // re-render only when the stage actually changes
+        setStage(st);
+      }
       const d = Math.min(1, Math.max(0, (p - 0.1) / 0.9));
       // 1) the globe turns and flies in to New Delhi (inside the WebGL scene, so it stays sharp)
       const z = Math.min(1, d / 0.75);
@@ -202,7 +207,7 @@ export default function Hero() {
               moveParticlesOnHover={wide}
               hoverEffect="parallax"
               clickBurst={false}
-              pixelRatio={1.5}
+              pixelRatio={wide ? 1.25 : 1}
             />
           )}
         </div>
@@ -228,7 +233,7 @@ export default function Hero() {
               dust={0.25}
               followMouse={wide}
               mouseInfluence={0.4}
-              maxDevicePixelRatio={1.5}
+              maxDevicePixelRatio={0.6} /* soft rays: a third of the pixels, looks the same */
             />
           )}
         </div>
