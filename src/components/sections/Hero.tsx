@@ -20,11 +20,14 @@ const STAGE_LABELS = ['Sourcing across Asia-Pacific', 'Supplying Europe & Africa
  * Dark hero over an interactive dotted world map. Scrolling lights up new sourcing routes,
  * then zooms towards New Delhi while a blue atmosphere rises into the white page below.
  */
+const easeInOutQuad = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const mapRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
   const skyRef = useRef<HTMLDivElement>(null);
+  const hzRef = useRef<HTMLDivElement>(null);
   const flyRef = useRef<HTMLDivElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
   const enteredRef = useRef(false);
@@ -135,6 +138,28 @@ export default function Hero() {
       if (dustRef.current) dustRef.current.style.opacity = String(Math.max(0, 1 - d / 0.5));
       if (raysRef.current) raysRef.current.style.opacity = String(Math.max(0, 1 - d / 0.5));
       // 2) after the zoom settles, a glow opens out from Delhi into the white page below
+      // 3) the horizon wipe: a curved blue "planet edge" rises from the bottom over the flash, slows near the
+      //    top and hands over to the white About section scrolling up underneath (it turns pure white exactly
+      //    where About begins, so the hand-over has no seam)
+      const hz = hzRef.current;
+      if (hz) {
+        const vh = window.innerHeight;
+        const vw = window.innerWidth;
+        const aboutTop = el.offsetTop + el.offsetHeight - window.scrollY;
+        const e = aboutTop / vh - 0.47;
+        const op = 1 - easeInOutQuad(Math.min(1, Math.max(0, (0.02 - e) / 0.28)));
+        if (e > 1.04 || op < 0.002) hz.style.display = 'none';
+        else {
+          const edge = e > 0.12 ? e : -0.03 + 0.15 * Math.exp((e - 0.12) / 0.15);
+          const rx = Math.max(0.75 * vw, 0.9 * vh);
+          const ry = 0.72 * vh;
+          const cy = edge * vh - ry;
+          const st = (k: number) => `${(k * rx).toFixed(1)}px`;
+          hz.style.display = '';
+          hz.style.opacity = op.toFixed(3);
+          hz.style.background = `radial-gradient(${rx.toFixed(1)}px ${ry.toFixed(1)}px at 50% ${cy.toFixed(1)}px, rgba(255,255,255,0) 0px, rgba(238,242,255,0) ${st(0.985)}, rgba(214,224,255,0.6) ${st(1)}, #9fb2ff ${st(1.06)}, #5a80ff ${st(1.14)}, #2f63ff ${st(1.236)}, #5a80ff ${st(1.32)}, #a9bcff ${st(1.42)}, #dfe6ff ${st(1.53)}, #ffffff ${st(1.65)})`;
+        }
+      }
       if (skyRef.current) {
         const g = Math.min(1, Math.max(0, (d - 0.66) / 0.34));
         const k = g * g * (3 - 2 * g);
@@ -403,6 +428,8 @@ export default function Hero() {
           <LogoMark tone="light" className="!h-full !w-auto" />
         </div>
       </div>
+      {/* the horizon wipe (fixed, over the hero, under the About section) */}
+      <div ref={hzRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[4]" style={{ display: 'none' }} />
     </section>
   );
 }
