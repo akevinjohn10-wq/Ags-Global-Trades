@@ -5,6 +5,7 @@
  * Falls back to the built-in land mask until (or if) the imagery loads.
  */
 import { PACKED } from '@/lib/landMask';
+import { isReady } from '@/lib/ready';
 
 export interface GlobeHub { name: string; lat: number; lon: number; country?: string; note?: string; region?: string }
 export interface GlobeHandle { setDive(d: number): void; flyTo(hub: GlobeHub): void; reset(): void; setRunning(on: boolean): void; destroy(): void }
@@ -242,7 +243,7 @@ makeTex(0, landTexture()); px(1); px(2); px(3); px(4);
 gl.uniform1i(U.uLand, 0); gl.uniform1i(U.uDay, 1); gl.uniform1i(U.uNight, 2); gl.uniform1i(U.uWater, 3); gl.uniform1i(U.uTopo, 4);
 
 // NASA-derived water mask and elevation maps, as packaged with the open-source three-globe library
-const IMG_BASES = ['https://cdn.jsdelivr.net/npm/three-globe@2.43.0/example/img/', 'https://unpkg.com/three-globe@2.43.0/example/img/'];
+const IMG_BASES = ['/globe/', 'https://cdn.jsdelivr.net/npm/three-globe@2.43.0/example/img/', 'https://unpkg.com/three-globe@2.43.0/example/img/'];
 function loadImg(name) {
   return new Promise((res, rej) => {
     let i = 0;
@@ -263,7 +264,8 @@ function queueUpload(fn) { uploads.push(fn); if (!uploading) nextUpload(); }
 function nextUpload() {
   const fn = uploads.shift(); if (!fn) { uploading = false; return; }
   uploading = true;
-  requestAnimationFrame(() => { fn(); setTimeout(nextUpload, 350); });
+  // behind the preloader the uploads go back to back; after it, spaced out so nothing stalls a frame
+  requestAnimationFrame(() => { fn(); setTimeout(nextUpload, isReady() ? 350 : 40); });
 }
 loadImg('earth-water.png').then(w => {
   queueUpload(() => { makeTex(3, w); w.close?.(); R_STATE.water = 1; R_STATE.target = 1; });
@@ -505,6 +507,14 @@ let last = performance.now();
 const INTRO_MS = 4200;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  // behind the preloader: draw nothing and hold the intro clock, so the globe's entrance starts on reveal
+  // (with its imagery already on the GPU and shown at once, rather than popping in mid-entrance)
+  if (!isReady()) {
+    S.t0 = now; introSpin = 0;
+    R_STATE.topoK = R_STATE.topo; R_STATE.nightK = R_STATE.night;
+    raf = running ? requestAnimationFrame(frame) : 0;
+    return;
+  }
   S.time += dt;
   // a light glide (about a quarter second) so wheel notches don't step the zoom, without lagging the scroll
   dive += (diveTarget - dive) * (1 - Math.exp(-dt * 5.5));

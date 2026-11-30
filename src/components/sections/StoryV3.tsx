@@ -815,7 +815,7 @@ function StoryFilm() {
         const ey = vh * (mobile ? 0.42 : 0.4);
         const mx = lerp(sMidX, ex + midOff * zS, t);
         const my = lerp(sMidY, ey, t);
-        const tip = ease(clamp((t - 0.2) / 0.45)); // the cross-fade from the side view to the top view
+        const tip = ease(clamp((t - 0.4) / 0.14)); // a quick cross-fade, so the two views never sit on top of each other
         g!.fillStyle = BG;
         g!.fillRect(0, 0, vw, vh);
         // the band under the wheels moves with the truck and closes into the road around it
