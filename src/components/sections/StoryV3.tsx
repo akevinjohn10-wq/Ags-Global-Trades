@@ -517,7 +517,6 @@ function StoryFilm() {
     type Group = { arr: (HTMLImageElement | null)[]; n: number; path: (i: number) => string; r: readonly [number, number]; on: boolean; timers: number[]; keep0?: boolean; delay: number };
     const groups: Group[] = [
       { arr: kvF, n: KV, path: (i) => `kv${dir()}/${pad(i)}.webp`, r: [0, T.rise[0]], on: false, timers: [], keep0: true, delay: 0 },
-      { arr: riseCut, n: FRAMES, path: (i) => `truck${dir()}/${pad(i)}.webp`, r: [T.strip[1] - 0.03, T.rise[1]], on: false, timers: [], delay: 300 },
       { arr: ship, n: SHIP, path: (i) => `ship7${dir()}/${pad(i)}.webp`, r: [T.hand[0], 1], on: false, timers: [], delay: 300 },
     ];
     const coarseToFine = (n: number) => {
@@ -717,24 +716,67 @@ function StoryFilm() {
       const travelled = (p - T.release[1]) * vw * 9.88;
 
       // ===================== the handling clip, the services strip, then the rise (1-5) =====================
-      if (p < T.road[0] && p >= T.rise[0]) {
+      if (p < T.road[0] && p >= T.swapTruck[0]) {
+        // 5. the same truck all the way: the clip's own truck (side view, last frame) tips over into the
+        //    top-down truck as the camera climbs, while the band widens into the road. Both views are the
+        //    same black cab and silver container, so it reads as one camera move, not a swap.
+        const t = easeIO(seg(p, [T.swapTruck[0], T.road[0]]));
+        const [cx, cy, cw, ch] = kvRect;
+        const c0x = cx + (KV_TRUCK.x0 / KV_W) * cw;
+        const c1x = cx + (KV_TRUCK.x1 / KV_W) * cw;
+        const c0y = cy + (KV_TRUCK.y0 / KV_H) * ch;
+        const c1y = cy + (KV_TRUCK.y1 / KV_H) * ch;
+        const sideLen = c1x - c0x;
+        const sideMidX = (c0x + c1x) / 2;
+        const sideMidY = (c0y + c1y) / 2;
+        // where the road scene picks the truck up (its top-down drawing, at the stage camera)
+        const hx = OX + TRUCK_C.x * K;
+        const hy = OY + TRUCK_C.y * K;
+        const topLen = TL * K;
+        // one camera: centre and size travel together from the side shot to the road framing
+        const mx = lerp(sideMidX, hx, t);
+        const my = lerp(sideMidY, hy, t);
+        const len = lerp(sideLen, topLen, t);
+        const k = len / sideLen; // scale for the side shot
+        const kz = len / TL; // scale for the top-down truck
+        const tip = ease(clamp((t - 0.18) / 0.5)); // 0 side-on .. 1 straight down
         g!.fillStyle = BG;
         g!.fillRect(0, 0, vw, vh);
-        // the road's edge stays under the tyres while the camera climbs (tyre bottoms tracked per frame)
-        const tw = RISE_WHEELS[Math.min(riseI, RISE_WHEELS.length - 1)];
-        let contact = 0;
-        for (let j = 0; j < 5; j++) contact = Math.max(contact, tw[j * 3 + 1] + 44 * tw[j * 3 + 2]);
-        let top = toY(RISE.y + contact * (RISE.h / 720));
-        top = lerp(top, toY(TRUCK_C.y - WR / 2), toRoad);
-        const bottom = lerp(vh, toY(TRUCK_C.y + WR / 2), toRoad);
+        // the band: from under the wheels to the bottom, closing into the road band around the truck
+        const wheelY = my + (c1y - sideMidY) * k;
+        const bTop = lerp(wheelY, my - (WR / 2) * kz, ease(clamp((t - 0.1) / 0.6)));
+        const bBot = lerp(vh + 2, my + (WR / 2) * kz, ease(clamp((t - 0.3) / 0.7)));
         g!.fillStyle = ROAD;
-        g!.fillRect(0, top, vw, Math.max(0, bottom - top));
-        if (toRoad > 0) dashes((top + bottom) / 2, K, travelled, toRoad);
-        // 5. the camera rises over the truck, which stays on the road (frames are cut out)
-        const fr = frame(riseCut, riseI);
-        if (fr) {
-          const [rx, ry, rw, rh] = R_(RISE);
-          g!.drawImage(fr, rx, ry, rw, rh);
+        g!.fillRect(0, bTop, vw, Math.max(0, bBot - bTop));
+        if (t > 0.5) dashes(my, kz, travelled, ease(clamp((t - 0.5) / 0.4)));
+        // side view, flattening as the camera climbs over it
+        const fr = frame(kvF, KV - 1, 0, KV - 1);
+        const aSide = 1 - ease(clamp((tip - 0.35) / 0.4));
+        if (fr && aSide > 0.002) {
+          g!.save();
+          g!.globalAlpha = aSide;
+          g!.beginPath();
+          g!.rect(0, 0, vw, Math.max(0, bTop + (c1y - c0y) * k * 0.08));
+          g!.clip();
+          g!.translate(mx, my);
+          g!.scale(k, k * (1 - 0.55 * tip));
+          g!.translate(-sideMidX, -sideMidY);
+          g!.drawImage(fr, cx, cy, cw, ch);
+          g!.restore();
+        }
+        // top-down view, opening up from a sliver to its full width
+        const aTop = ease(clamp((tip - 0.3) / 0.4));
+        if (aTop > 0.002) {
+          g!.save();
+          g!.globalAlpha = aTop;
+          g!.translate(mx, my);
+          g!.scale(kz, kz * lerp(0.35, 1, tip));
+          g!.fillStyle = '#2a2d33';
+          g!.fillRect(BOX.x + 30, -60, BOX.w - 60, 34);
+          g!.fillRect(BOX.x + 30, 26, BOX.w - 60, 34);
+          if (ready(one['truck-top-cab'])) g!.drawImage(one['truck-top-cab'], -639.5 * TS, -360 * TS, 1280 * TS, 714 * TS);
+          if (ready(one['truck-top-box'])) g!.drawImage(one['truck-top-box'], BOX.x, BOX.y, BOX.w, BOX.h);
+          g!.restore();
         }
       } else if (p < T.rise[0]) {
         // 1-4. one scrubbed clip: the stacker loads the truck and the camera pulls back onto the band.

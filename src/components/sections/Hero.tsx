@@ -146,25 +146,25 @@ export default function Hero() {
         const vh = window.innerHeight;
         const vw = window.innerWidth;
         const aboutTop = el.offsetTop + el.offsetHeight - window.scrollY;
-        const e = aboutTop / vh - 0.47;
-        const op = 1 - easeInOutQuad(Math.min(1, Math.max(0, (0.02 - e) / 0.28)));
-        if (e > 1.04 || op < 0.002) hz.style.display = 'none';
+        // the band leads About by a quarter screen and is pure white by the time it reaches About's top,
+        // so About slides in under plain white (no edge); it starts once the flash has covered the globe
+        const e = aboutTop / vh - 0.25;
+        if (e > 1.04 || e < -0.5) hz.style.display = 'none';
         else {
-          const edge = e > 0.12 ? e : -0.03 + 0.15 * Math.exp((e - 0.12) / 0.15);
           const rx = Math.max(0.75 * vw, 0.9 * vh);
-          const ry = 0.72 * vh;
-          const cy = edge * vh - ry;
+          const ry = 0.34 * vh;
+          const cy = e * vh - ry;
           const st = (k: number) => `${(k * rx).toFixed(1)}px`;
           hz.style.display = '';
-          hz.style.opacity = op.toFixed(3);
-          hz.style.background = `radial-gradient(${rx.toFixed(1)}px ${ry.toFixed(1)}px at 50% ${cy.toFixed(1)}px, rgba(255,255,255,0) 0px, rgba(238,242,255,0) ${st(0.985)}, rgba(214,224,255,0.6) ${st(1)}, #9fb2ff ${st(1.06)}, #5a80ff ${st(1.14)}, #2f63ff ${st(1.236)}, #5a80ff ${st(1.32)}, #a9bcff ${st(1.42)}, #dfe6ff ${st(1.53)}, #ffffff ${st(1.65)})`;
+          // a soft, light AGS blue (no deep cobalt), fully white well before About's top edge
+          hz.style.background = `radial-gradient(${rx.toFixed(1)}px ${ry.toFixed(1)}px at 50% ${cy.toFixed(1)}px, rgba(255,255,255,0) 0px, rgba(240,244,255,0) ${st(0.97)}, rgba(226,233,255,0.75) ${st(1)}, #cfdafc ${st(1.06)}, #b4c4f6 ${st(1.14)}, #9fb3f0 ${st(1.22)}, #b8c7f6 ${st(1.32)}, #d9e2fc ${st(1.44)}, #f1f5fe ${st(1.56)}, #ffffff ${st(1.66)})`;
         }
       }
       if (skyRef.current) {
-        const g = Math.min(1, Math.max(0, (d - 0.66) / 0.34));
+        const g = Math.min(1, Math.max(0, (d - 0.5) / 0.25)); // fully white by 3/4 of the dive
         const k = g * g * (3 - 2 * g);
         skyRef.current.style.opacity = String(Math.min(1, k * 1.6));
-        skyRef.current.style.transform = `translate(-50%, -50%) scale(${(0.02 + k * 1.2).toFixed(4)})`;
+        skyRef.current.style.transform = `translate(-50%, -50%) scale(${(0.02 + k * 1.7).toFixed(4)})`;
       }
     };
     const onResize = () => {
