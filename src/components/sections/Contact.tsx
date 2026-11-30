@@ -3,6 +3,7 @@ import InquiryForm from '@/components/contact/InquiryForm';
 import Reveal from '@/components/ui/Reveal';
 import SectionHeading from '@/components/ui/SectionHeading';
 import { contactDetails } from '@/data/siteContent';
+import LiquidBg from '@/components/ui/LiquidBg';
 
 export default function Contact() {
   const details = [
@@ -16,7 +17,8 @@ export default function Contact() {
   ];
 
   return (
-    <section id="contact" className="section-y scroll-mt-24 bg-mist">
+    <section id="contact" className="section-y relative isolate scroll-mt-24 overflow-hidden bg-mist">
+      <LiquidBg />
       <div className="container-x grid gap-14 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-5">
           <SectionHeading

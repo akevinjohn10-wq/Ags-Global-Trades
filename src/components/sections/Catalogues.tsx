@@ -277,7 +277,7 @@ export default function Catalogues() {
   const maxHeight = !layout ? undefined : folded ? layout.cut : animating ? layout.full : undefined;
 
   return (
-    <section ref={sectionRef} id="catalogues" className="section-y relative scroll-mt-24 bg-mist">
+    <section ref={sectionRef} id="catalogues" className="bg-halo bg-halo-mist section-y relative isolate scroll-mt-24 bg-mist">
       <div className="container-x">
         <SectionHeading
           align="split"

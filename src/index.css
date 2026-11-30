@@ -662,3 +662,80 @@ html.brand-cursor select {
 .font-apple-text {
   font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
+
+/* ---------- Section grounds (soft, CSS only, in the AGS blues) ---------- */
+/* Dusk: the hero's night sky melts into About as a pale blue wash at the top */
+.bg-dusk::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: min(85vh, 760px);
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 90% at 22% 0%, rgba(62, 91, 176, 0.30), rgba(62, 91, 176, 0.12) 45%, rgba(62, 91, 176, 0) 75%),
+    radial-gradient(60% 80% at 85% 0%, rgba(169, 188, 255, 0.45), rgba(169, 188, 255, 0) 70%);
+}
+/* Halo: a faint lit pool behind the section heading */
+.bg-halo::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  left: -10%;
+  top: -6%;
+  width: min(1100px, 95vw);
+  height: min(720px, 80vh);
+  background: radial-gradient(closest-side, rgba(62, 91, 176, 0.24), rgba(62, 91, 176, 0.09) 55%, rgba(62, 91, 176, 0) 100%);
+}
+.bg-halo::before { animation: halo-breathe 14s ease-in-out infinite alternate; }
+@keyframes halo-breathe { from { transform: translate3d(0, 0, 0) scale(1); opacity: 0.85; } to { transform: translate3d(4%, 3%, 0) scale(1.08); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .bg-halo::before { animation: none; } }
+.bg-halo-mist::before {
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.6) 45%, rgba(255, 255, 255, 0) 100%);
+}
+/* on the mist ground: a second, blue pool on the opposite side (fades out inside its own box, no seam) */
+.bg-halo-mist::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  right: -8%;
+  top: 4%;
+  width: min(900px, 80vw);
+  height: min(640px, 70vh);
+  background: radial-gradient(closest-side, rgba(62, 91, 176, 0.16), rgba(62, 91, 176, 0.06) 55%, rgba(62, 91, 176, 0) 100%);
+  animation: halo-breathe 17s ease-in-out infinite alternate-reverse;
+}
+/* Liquid: four colour pools drifting slowly (transform only) */
+.liquid-blob {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform;
+  animation-play-state: paused;
+}
+.liquid-bg.is-live .liquid-blob { animation-play-state: running; }
+.liquid-a { width: 62vw; height: 62vw; left: -18vw; top: -22vw; background: radial-gradient(closest-side, rgba(62, 91, 176, 0.38), rgba(62, 91, 176, 0)); animation: liquid-a 26s ease-in-out infinite alternate; }
+.liquid-b { width: 54vw; height: 54vw; right: -16vw; top: 10%; background: radial-gradient(closest-side, rgba(169, 188, 255, 0.75), rgba(169, 188, 255, 0)); animation: liquid-b 31s ease-in-out infinite alternate; }
+.liquid-c { width: 48vw; height: 48vw; left: 22%; bottom: -24vw; background: radial-gradient(closest-side, rgba(35, 64, 142, 0.30), rgba(35, 64, 142, 0)); animation: liquid-c 23s ease-in-out infinite alternate; }
+.liquid-d { width: 36vw; height: 36vw; left: 48%; top: -8vw; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0)); animation: liquid-d 29s ease-in-out infinite alternate; }
+.liquid-a, .liquid-b, .liquid-c, .liquid-d { animation-play-state: paused; }
+.liquid-bg.is-live .liquid-a, .liquid-bg.is-live .liquid-b, .liquid-bg.is-live .liquid-c, .liquid-bg.is-live .liquid-d { animation-play-state: running; }
+@keyframes liquid-a { to { transform: translate3d(14vw, 10vw, 0) scale(1.12); } }
+@keyframes liquid-b { to { transform: translate3d(-18vw, 12vw, 0) scale(0.9); } }
+@keyframes liquid-c { to { transform: translate3d(12vw, -14vw, 0) scale(1.15); } }
+@keyframes liquid-d { to { transform: translate3d(-20vw, 18vw, 0) scale(1.2); } }
+@media (max-width: 767px) {
+  .liquid-a { width: 120vw; height: 120vw; }
+  .liquid-b { width: 100vw; height: 100vw; }
+  .liquid-c { width: 110vw; height: 110vw; }
+  .liquid-d { width: 80vw; height: 80vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .liquid-blob { animation: none !important; }
+}
+/* keep the glows inside their section (no sideways scroll on phones) */
+.bg-halo,
+.bg-dusk {
+  overflow-x: clip;
+}
