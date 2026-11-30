@@ -8,7 +8,7 @@ import Catalogues from '@/components/sections/Catalogues';
 import Contact from '@/components/sections/Contact';
 import CtaBand from '@/components/sections/CtaBand';
 import Faq from '@/components/sections/Faq';
-import GlobalReach from '@/components/sections/GlobalReach';
+import Gallery from '@/components/sections/Gallery';
 import Hero from '@/components/sections/Hero';
 import Statement from '@/components/sections/Statement';
 import Story from '@/components/sections/StoryV3';
@@ -97,7 +97,7 @@ export default function App() {
         <Story />
         <Showcase />
         <Catalogues />
-        <GlobalReach />
+        <Gallery />
         <Faq />
         <CtaBand />
         <Contact />

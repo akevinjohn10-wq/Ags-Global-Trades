@@ -90,32 +90,6 @@ const CATEGORIES: Category[] = [
       { src: I('fe-granular-loading'), title: 'Bagged and loaded', line: 'Every grade kept separate at the yard.' },
     ],
   },
-  {
-    id: 'cutter',
-    eyebrow: 'Equipment · Stone cutting',
-    title: 'Precision',
-    accent: 'cutter.',
-    intro: 'A handheld stone cutting tool, cooled by water and built for stone.',
-    slides: [
-      { src: I('cutter-tool'), title: 'Precision stone cutter', line: 'Handheld, with a long cutting bar.', pos: '22% 50%' },
-      { src: I('cutter-water'), title: 'Cooled by water', line: 'Built for stone.', pos: '60% 50%' },
-      { src: I('cutter-site'), title: 'Handheld power', line: 'Real-world results, on site.', pos: '55% 50%' },
-      { src: I('cutter-closeup'), title: 'Built to last', line: 'Solid housing, steady cut.', pos: '62% 50%' },
-    ],
-  },
-  {
-    id: 'packed',
-    eyebrow: 'Packing · Dispatch',
-    title: 'Packed &',
-    accent: 'delivered.',
-    intro: 'Crated, boxed and labelled for shipment, so every unit arrives the way it left.',
-    slides: [
-      { src: I('packed-crates'), title: 'Secure crates', line: 'Every unit protected.' },
-      { src: I('packed-boxed'), title: 'Boxed and ready', line: 'Ready for dispatch.', pos: '55% 50%' },
-      { src: I('packed-labelled'), title: 'Crated and labelled', line: 'Marked for shipment.', pos: '45% 50%' },
-      { src: I('packed-bar'), title: 'Wrapped and strapped', line: 'Sealed before it leaves.' },
-    ],
-  },
 ];
 
 const SPEED = 0.8; // px per frame at 60fps

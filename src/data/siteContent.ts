@@ -33,7 +33,7 @@ export const navLinks = [
   { label: 'Services', href: '#services' },
   { label: 'Products', href: '#catalogue' },
   { label: 'Catalogues', href: '#catalogues' },
-  { label: 'Network', href: '#network' },
+  { label: 'Gallery', href: '#gallery' },
   { label: 'FAQ', href: '#faq' },
   { label: 'Contact', href: '#contact' },
 ];
