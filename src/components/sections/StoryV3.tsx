@@ -142,16 +142,16 @@ const RISE_WHEELS: number[][] = [
   [193,543,0.73,295,542,0.72,398,543,0.74,774,543,0.76,1077,548,0.57],
   [193,542,0.72,295,542,0.71,398,542,0.72,774,543,0.76,1077,547,0.56],
 ];
-const DRIVE = 119; // pick-up frames (the stacker lifts the grey box off the stack)
+const DRIVE = 97; // pick-up frames (the stacker lifts the grey box off the stack)
 const TURN = 190; // turn frames: the camera swings round to the front, the long container held up
 // both clips sit on the stage here (1920x1080 source shown at 1280x720), wheels on the ground line
 const CLIP = { x: 44, y: 31.7, w: 1280, h: 720 };
 // the stack in the pick-up clip (stage): it stays put while the stacker drives in from the left
-const STACK = { x: 708, y: 231, w: 520, h: 470 };
+const STACK = { x: 697.3, y: 218.4, w: 627, h: 533 }; // the stack cut out of the first pick-up frame
+const DRIVER = { x: 44, y: 31.7, w: 1000, h: 720 }; // the stacker cut out of the same frame
 // pieces cut from the last turn frame (stage), and the held box
 const HEAD = { x: 490.7, y: 31.7, w: 293.3, h: 168.7 };
-const LOW = { x: 204, y: 466.4, w: 966.7, h: 258.7 };
-const MAST = { x0: 597.3, x1: 684, bot: 491.7 };
+const LOW = { x: 204, y: 458.4, w: 967, h: 267 };
 const BOXR = { x0: 114, y0: 201.7, x1: 1167.3, y1: 466.4 };
 const FK_RIGHT = 1180;
 const DRIVE_EXT = 900; // drive frames are widened this much to the left so the stacker is never cut by the frame edge
@@ -552,7 +552,7 @@ function StoryFilm() {
     const startLoading = () => {
       if (loading) return;
       loading = true;
-      for (const n of ['fk3-head', 'fk3-box', 'fk3-low', 'truck-e', 'truck-top-cab', 'truck-top-box']) one[n] = img(V(`${n}.webp`));
+      for (const n of ['fk3-head', 'fk3-box', 'fk3-low', 'fk3-drive', 'fk3-stack', 'truck-e', 'truck-top-cab', 'truck-top-box']) one[n] = img(V(`${n}.webp`));
       drive[0] = img(V(`pick${dir()}/000.webp`)); // the first frame first, so the scene never opens empty
       manageFrames();
     };
@@ -758,31 +758,21 @@ function StoryFilm() {
           const slide = easeIO(clamp(dT / SPLIT));
           const fi = dT < SPLIT ? 0 : (DRIVE - 1) * ((dT - SPLIT) / (1 - SPLIT));
           const fr = frame(drive, Math.round(fi), 0, DRIVE - 1);
-          if (fr) {
-            const D = R_(CLIP);
-            // the stacker comes in from off the left of the page; the stack stays put
-            const off = (OX / K + 560) * (1 - slide) * K;
-            const [sx, sy, sw, sh] = R_(STACK);
+          const D = R_(CLIP);
+          // the stacker (cut out of the first frame) comes in from off the left of the page while the stack
+          // stays put; once it has arrived the clip itself plays, starting on that same frame
+          const off = (OX / K + 560) * (1 - slide) * K;
+          if (off > 0.5 && ready(one['fk3-drive']) && ready(one['fk3-stack'])) {
             clipTop(() => {
-              if (off <= 0.5) {
-                g!.drawImage(fr, ...D);
-                return;
-              }
-              g!.save();
-              g!.beginPath();
-              g!.rect(-off - 4000, -4000, vw + off + 8000, vh + 8000);
-              g!.rect(sx - off, sy, sw, sh);
-              g!.clip('evenodd');
-              g!.drawImage(fr, D[0] - off, D[1], D[2], D[3]);
-              g!.restore();
-              g!.save();
-              g!.beginPath();
-              g!.rect(sx, sy, sw, sh);
-              g!.clip();
-              g!.drawImage(fr, ...D);
-              g!.restore();
+              const [ax, ay2, aw, ah] = R_(DRIVER);
+              drawImg(one['fk3-drive'], ax - off, ay2, aw, ah);
+              drawImg(one['fk3-stack'], ...R_(STACK));
             });
-            clipTop(() => feather(D[0] - off, D[1], D[2] + off, D[3], 'tr'));
+          } else if (fr) {
+            clipTop(() => {
+              g!.drawImage(fr, ...D);
+              feather(D[0], D[1], D[2], D[3], 'tlr');
+            });
           }
         } else if (p < T.truckIn[0]) {
           // 2. lift and turn, frame by frame
@@ -806,7 +796,7 @@ function StoryFilm() {
           // container: held box (stage 159..1124 x 300..566) -> lands exactly on the truck's container
           const { x0: BX0, y0: BY0, x1: BX1, y1: BY1 } = BOXR;
           const L0 = 156.6, LT = 279.6, L1 = 1126.4, LB = 553;
-          const up = -70 * lift * (1 - low);
+          const up = 0 * lift; // held where the turn left it: the trailer bed passes under it
           const cx0 = lerp(BX0, L0, low);
           const cy0 = lerp(BY0, LT, low) + up;
           const sxk = lerp(1, (L1 - L0) / (BX1 - BX0), low);
@@ -818,37 +808,9 @@ function StoryFilm() {
           const headDy = cy0 - BY0 - 90 * rel;
           clipTop(() => {
             // behind: lower body and the chassis column (seen when the container is up or gone)
-            drawImg(one['fk3-low'], OX + (LOW.x + fx) * K, OY + LOW.y * K, LOW.w * K, LOW.h * K);
-            const colTop = OY + (BY0 + headDy) * K;
-            const colBot = OY + MAST.bot * K;
-            if (colBot > colTop) {
-              // a telescopic steel mast: a wide outer sleeve on the chassis, and a lighter inner section that
-              // slides up out of it as the container is lifted
-              const steel = (x0: number, x1: number, c0: string, c1: string, hi: string) => {
-                const gr = g!.createLinearGradient(OX + (x0 + fx) * K, 0, OX + (x1 + fx) * K, 0);
-                gr.addColorStop(0, c0);
-                gr.addColorStop(0.22, c1);
-                gr.addColorStop(0.42, hi);
-                gr.addColorStop(0.6, c1);
-                gr.addColorStop(1, c0);
-                return gr;
-              };
-              const sleeveTop = Math.max(colTop, colBot - 70 * K);
-              // inner section (behind the sleeve's top edge)
-              const mx = (u: number) => MAST.x0 + (u / 140) * (MAST.x1 - MAST.x0);
-              const mw = (u: number) => (u / 140) * (MAST.x1 - MAST.x0);
-              g!.fillStyle = steel(mx(20), mx(120), '#2a2f36', '#4f5660', '#7d858f');
-              g!.fillRect(OX + (mx(20) + fx) * K, colTop, mw(100) * K, colBot - colTop);
-              // two guide rails down the inner section
-              g!.fillStyle = 'rgba(15,18,22,0.55)';
-              g!.fillRect(OX + (mx(36) + fx) * K, colTop, 4 * K, colBot - colTop);
-              g!.fillRect(OX + (mx(100) + fx) * K, colTop, 4 * K, colBot - colTop);
-              // outer sleeve with a collar at its top
-              g!.fillStyle = steel(mx(0), mx(140), '#15181d', '#30353d', '#4a515a');
-              g!.fillRect(OX + (mx(0) + fx) * K, sleeveTop, mw(140) * K, colBot - sleeveTop);
-              g!.fillStyle = '#0f1216';
-              g!.fillRect(OX + (mx(-4) + fx) * K, sleeveTop, mw(148) * K, 7 * K);
-            }
+            // the stacker's body fades away behind the truck as it drives in, so only the spreader and box are left
+            const lowA = 1 - ease(seg(p, [lerp(T.truckIn[0], T.truckIn[1], 0.3), lerp(T.truckIn[0], T.truckIn[1], 0.6)]));
+            drawImg(one['fk3-low'], OX + (LOW.x + fx) * K, OY + LOW.y * K, LOW.w * K, LOW.h * K, lowA);
             // the truck (empty, then the identical loaded frame once the box is down)
             const tx = (1 - easeOut(seg(p, T.truckIn))) * 1700;
             const [rx, ry, rw, rh] = R_({ ...RISE, x: RISE.x + tx });
@@ -884,7 +846,8 @@ function StoryFilm() {
                 g!.restore();
               }
             }
-            drawImg(one['fk3-head'], OX + (HEAD.x + fx) * K, OY + (HEAD.y + headDy) * K, HEAD.w * K, HEAD.h * K);
+            // the spreader lets go, rises and fades out
+            drawImg(one['fk3-head'], OX + (HEAD.x + fx) * K, OY + (HEAD.y + headDy) * K, HEAD.w * K, HEAD.h * K, 1 - ease(clamp((rel - 0.35) / 0.65)));
           });
         } else {
           // 5. the camera rises over the truck, which stays on the road (frames are cut out)
