@@ -651,7 +651,7 @@ function StoryFilm() {
 
       // camera for the stage scenes
       const K1 = mobile ? (vw * 1.3) / 1280 : Math.min((vw * 0.74) / 1280, (vh * 0.63) / 720);
-      const K3 = mobile ? (vw * 0.7) / 1302 : K1 * 0.4; // the truck drives off smaller than the stacker scene
+      const K3 = mobile ? (vw * 0.92) / 1302 : K1 * 0.55;
       const shrink = easeIO(seg(p, T.shrink));
       // drive-in: the camera holds still with the clip's left edge on the screen edge (slightly closer on
       // wide screens), so the stacker comes in from off-screen and the stack stays put on the right;
