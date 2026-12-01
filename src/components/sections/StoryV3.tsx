@@ -1009,7 +1009,7 @@ function StoryFilm() {
         g!.stroke();
         g!.fillStyle = ROAD;
         g!.fillRect(XS - WR / 2, -WR / 2, WR, WR + 2);
-        // two dashed lane lines, either side of the truck's lane, following the bend; the main road carries on
+        // two dashed lane lines, either side of the truck's lane, following the bend only
         g!.strokeStyle = 'rgba(255,255,255,0.5)';
         g!.lineWidth = 14;
         g!.setLineDash([120, 140]);
@@ -1020,8 +1020,6 @@ function StoryFilm() {
           g!.lineTo(A, d);
           g!.arc(A, R, R - d, -Math.PI / 2, 0);
           g!.lineTo(XS - d, S_END + 6000);
-          g!.moveTo(XS + WR / 2 + 40, d);
-          g!.lineTo(A + R + 9000, d);
         }
         g!.stroke();
         g!.setLineDash([]);

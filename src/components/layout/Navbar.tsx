@@ -209,7 +209,7 @@ export default function Navbar() {
                   <span className="sm-num font-mono text-[13px] lg:text-[14px] text-[#78a1e3] transition-colors group-hover:text-white">
                     {String(i + 1).padStart(2, '0')}
                   </span>
-                  <span className="sm-apple text-[30px] font-semibold leading-[1.1] tracking-[-0.02em] transition-[transform,color] duration-500 ease-expo group-hover:translate-x-2 group-hover:text-[#a9bcff] sm:text-[40px] lg:text-[38px] xl:text-[42px]">
+                  <span className="sm-apple text-[30px] font-light leading-[1.1] tracking-[-0.02em] transition-[transform,color] duration-500 ease-expo group-hover:translate-x-2 group-hover:text-[#a9bcff] sm:text-[40px] lg:text-[38px] xl:text-[42px]">
                     <Scramble text={link.label} />
                   </span>
                 </a>

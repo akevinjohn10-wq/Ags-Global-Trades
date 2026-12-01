@@ -110,7 +110,7 @@ export default function Preloader() {
     >
       <div className="pl-band relative w-full" style={{ opacity: phase === 'in' ? 0 : 1 }}>
         <div className="flex items-center justify-between">
-          <LogoMark height={22} tone="light" />
+          <LogoMark height={36} tone="light" />
           <div className="pl-mono flex items-center gap-2 tabular-nums">
             <span>{String(count).padStart(2, '0')}</span>
             <span className="pl-spin" />
