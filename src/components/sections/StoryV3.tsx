@@ -142,18 +142,17 @@ const RISE_WHEELS: number[][] = [
   [193,543,0.73,295,542,0.72,398,543,0.74,774,543,0.76,1077,548,0.57],
   [193,542,0.72,295,542,0.71,398,542,0.72,774,543,0.76,1077,547,0.56],
 ];
-const DRIVE = 97; // pick-up frames (the stacker lifts the grey box off the stack)
-const TURN = 190; // turn frames: the camera swings round to the front, the long container held up
+const DRIVE = 84; // pick-up frames (the stacker lifts the grey box off the stack)
+const TURN = 168; // turn frames: the camera swings round to the front, the long container held up
 // both clips sit on the stage here (1920x1080 source shown at 1280x720), wheels on the ground line
 const CLIP = { x: 44, y: 31.7, w: 1280, h: 720 };
 // the stack in the pick-up clip (stage): it stays put while the stacker drives in from the left
-const STACK = { x: 697.3, y: 218.4, w: 627, h: 533 }; // the stack cut out of the first pick-up frame
-const DRIVER = { x: 44, y: 31.7, w: 1000, h: 720 }; // the stacker cut out of the same frame
+const DRIVER = { x: 44, y: 31.7, w: 933.3, h: 720 }; // the stacker cut out of the first pick-up frame
 // pieces cut from the last turn frame (stage), and the held box
-const HEAD = { x: 490.7, y: 31.7, w: 293.3, h: 168.7 };
-const LOW = { x: 204, y: 458.4, w: 967, h: 267 };
-const BOXR = { x0: 114, y0: 201.7, x1: 1167.3, y1: 466.4 };
-const FK_RIGHT = 1180;
+const HEAD = { x: 190.7, y: 31.7, w: 899, h: 203 };
+const LOW = { x: 204, y: 525, w: 887, h: 167 };
+const BOXR = { x0: 195.3, y0: 233, x1: 1084.3, y1: 532 };
+const FK_RIGHT = 1100;
 const DRIVE_EXT = 900; // drive frames are widened this much to the left so the stacker is never cut by the frame edge
 
 // ---------- world (top view) ----------
@@ -510,8 +509,8 @@ function StoryFilm() {
     const dir = () => (mobile ? '-m' : '');
     type Group = { arr: (HTMLImageElement | null)[]; n: number; path: (i: number) => string; r: readonly [number, number]; on: boolean; timers: number[]; keep0?: boolean; delay: number };
     const groups: Group[] = [
-      { arr: drive, n: DRIVE, path: (i) => `pick${dir()}/${pad(i)}.webp`, r: [0, T.turn[0]], on: false, timers: [], delay: 0 },
-      { arr: turn, n: TURN, path: (i) => `turn3${dir()}/${pad(i)}.webp`, r: [T.turn[0], T.truckIn[0]], on: false, timers: [], keep0: true, delay: 300 },
+      { arr: drive, n: DRIVE, path: (i) => `pick4${dir()}/${pad(i)}.webp`, r: [0, T.turn[0]], on: false, timers: [], delay: 0 },
+      { arr: turn, n: TURN, path: (i) => `turn4${dir()}/${pad(i)}.webp`, r: [T.turn[0], T.truckIn[0]], on: false, timers: [], keep0: true, delay: 300 },
       { arr: riseCut, n: FRAMES, path: (i) => `truck${dir()}/${pad(i)}.webp`, r: [T.truckIn[0], T.rise[1]], on: false, timers: [], delay: 300 },
       { arr: ship, n: SHIP, path: (i) => `ship7${dir()}/${pad(i)}.webp`, r: [T.hand[0], 1], on: false, timers: [], delay: 300 },
     ];
@@ -552,8 +551,9 @@ function StoryFilm() {
     const startLoading = () => {
       if (loading) return;
       loading = true;
-      for (const n of ['fk3-head', 'fk3-box', 'fk3-low', 'fk3-drive', 'fk3-stack', 'truck-e', 'truck-top-cab', 'truck-top-box']) one[n] = img(V(`${n}.webp`));
-      drive[0] = img(V(`pick${dir()}/000.webp`)); // the first frame first, so the scene never opens empty
+      for (const n of ['fk4-head', 'fk4-box', 'fk4-low', 'fk4-drive', 'truck-e', 'truck-top-cab', 'truck-top-box']) one[n] = img(V(`${n}.webp`));
+      one['fk4-plate'] = img(V(`fk4-plate${dir()}.webp`)); // the three containers, before the stacker arrives
+      drive[0] = img(V(`pick4${dir()}/000.webp`)); // the first frame first, so the scene never opens empty
       manageFrames();
     };
     const frame = (arr: (HTMLImageElement | null)[], i: number, lo = 0, hi = FRAMES - 1) => {
@@ -761,12 +761,13 @@ function StoryFilm() {
           const D = R_(CLIP);
           // the stacker (cut out of the first frame) comes in from off the left of the page while the stack
           // stays put; once it has arrived the clip itself plays, starting on that same frame
-          const off = (OX / K + 560) * (1 - slide) * K;
-          if (off > 0.5 && ready(one['fk3-drive']) && ready(one['fk3-stack'])) {
+          const off = (OX / K + 880) * (1 - slide) * K;
+          if (off > 0.5 && ready(one['fk4-drive']) && ready(one['fk4-plate'])) {
             clipTop(() => {
+              g!.drawImage(one['fk4-plate']!, ...D);
+              feather(D[0], D[1], D[2], D[3], 'tlr');
               const [ax, ay2, aw, ah] = R_(DRIVER);
-              drawImg(one['fk3-drive'], ax - off, ay2, aw, ah);
-              drawImg(one['fk3-stack'], ...R_(STACK));
+              drawImg(one['fk4-drive'], ax - off, ay2, aw, ah);
             });
           } else if (fr) {
             clipTop(() => {
@@ -809,14 +810,14 @@ function StoryFilm() {
           clipTop(() => {
             // behind: lower body and the chassis column (seen when the container is up or gone)
             // the stacker's body stays behind the truck the whole time
-            drawImg(one['fk3-low'], OX + (LOW.x + fx) * K, OY + LOW.y * K, LOW.w * K, LOW.h * K);
+            drawImg(one['fk4-low'], OX + (LOW.x + fx) * K, OY + LOW.y * K, LOW.w * K, LOW.h * K);
             // the truck (empty, then the identical loaded frame once the box is down)
             const tx = (1 - easeOut(seg(p, T.truckIn))) * 1700;
             const [rx, ry, rw, rh] = R_({ ...RISE, x: RISE.x + tx });
             drawImg(one['truck-e'], rx, ry, rw, rh, 1);
             // the held container, scaled onto the truck's container as it comes down
             if (swap < 1) {
-              drawImg(one['fk3-box'], OX + cx0 * K, OY + cy0 * K, (BX1 - BX0) * sxk * K, (BY1 - BY0) * syk * K);
+              drawImg(one['fk4-box'], OX + cx0 * K, OY + cy0 * K, (BX1 - BX0) * sxk * K, (BY1 - BY0) * syk * K);
             }
             const f0 = frame(riseCut, 0);
             if (swap > 0 && f0) {
@@ -845,7 +846,7 @@ function StoryFilm() {
                 g!.restore();
               }
             }
-            drawImg(one['fk3-head'], OX + (HEAD.x + fx) * K, OY + (HEAD.y + headDy) * K, HEAD.w * K, HEAD.h * K);
+            drawImg(one['fk4-head'], OX + (HEAD.x + fx) * K, OY + (HEAD.y + headDy) * K, HEAD.w * K, HEAD.h * K);
           });
         } else {
           // 5. the camera rises over the truck, which stays on the road (frames are cut out)
