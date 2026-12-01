@@ -1021,6 +1021,9 @@ function StoryFilm() {
         g!.lineTo(A, 0);
         g!.arc(A, R, R, -Math.PI / 2, 0);
         g!.lineTo(XS, S_END + 6000);
+        // ...and the main road carries on past the junction, so its centre line does too
+        g!.moveTo(XS + WR / 2 + 60, 0);
+        g!.lineTo(A + R + 9000, 0);
         g!.stroke();
         g!.setLineDash([]);
         // the truck rides the page: it goes up and away with it as the ship comes in underneath

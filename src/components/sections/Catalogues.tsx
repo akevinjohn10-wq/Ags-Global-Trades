@@ -159,8 +159,8 @@ function Viewer({ c, onClose }: { c: Catalogue; onClose: () => void }) {
           {locked && (
             <div className="absolute inset-0 flex items-center justify-center p-4">
               <div data-lenis-prevent className="cat-lock relative max-h-full w-full max-w-[300px] overflow-y-auto p-[1px] sm:max-w-[440px]">
-                <div className="relative overflow-hidden bg-[#22377A] px-5 pb-5 pt-5 sm:px-8 sm:pb-8 sm:pt-9">
-                  <span aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 h-64 w-64 rounded-full bg-[#5A7BD6]/20 blur-3xl" />
+                <div className="relative overflow-hidden bg-[#0A1640] px-5 pb-5 pt-5 sm:px-8 sm:pb-8 sm:pt-9">
+                  <span aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 h-64 w-64 rounded-full bg-[#3E5BB0]/15 blur-3xl" />
                   <span aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-20 h-64 w-64 rounded-full bg-white/[0.03] blur-3xl" />
                   <div className="relative">
                     <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-[#C9D6FF]">

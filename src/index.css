@@ -809,4 +809,4 @@ html[data-menu-open] .hero-fly { opacity: 0 !important; visibility: hidden; }
 #gallery, #faq, #contact, footer { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 
 /* locked catalogue card: a thin glowing blue edge */
-.cat-lock { background: rgba(201,214,255,0.22); box-shadow: 0 30px 80px -30px rgba(3,8,30,0.8); }
+.cat-lock { background: rgba(169,188,255,0.16); box-shadow: 0 30px 80px -30px rgba(3,8,30,0.8); }

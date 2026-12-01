@@ -119,7 +119,7 @@ export default function Preloader() {
         <div className="relative mt-5 grid grid-cols-[1fr_auto_1fr] items-start gap-6">
           <Col items={cities} />
           <div className="pl-map pointer-events-none -mt-8 opacity-70">
-            <DotMap theme="dark" hubs={allHubs} labels="none" animated={false} density={5.5} label="Loading" />
+            <DotMap theme="dark" hubs={allHubs} labels="none" animated density={5.5} label="Loading" />
           </div>
           <Col items={svc} right />
         </div>
