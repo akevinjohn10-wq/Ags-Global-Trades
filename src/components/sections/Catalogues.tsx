@@ -1,5 +1,6 @@
 import { scrollToTarget } from '@/lib/smoothScroll';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Lock, Mail, MessageCircle, Phone, X } from 'lucide-react';
 import { LogoMark } from '@/components/ui/Logo';
 import Reveal from '@/components/ui/Reveal';
@@ -102,7 +103,7 @@ function Viewer({ c, onClose }: { c: Catalogue; onClose: () => void }) {
   }, [page]);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`${c.title} catalogue preview`} className="cat-viewer fixed inset-0 z-[90] flex flex-col bg-[#060A18] text-white" onContextMenu={(e) => e.preventDefault()}>
+    <div role="dialog" aria-modal="true" aria-label={`${c.title} catalogue preview`} className="cat-viewer fixed inset-0 z-[120] flex flex-col bg-[#060A18] text-white" onContextMenu={(e) => e.preventDefault()}>
       <div className="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-4 sm:px-8">
         <div className="flex min-w-0 items-center gap-4">
           <LogoMark height={28} className="hidden sm:block" />
@@ -116,8 +117,8 @@ function Viewer({ c, onClose }: { c: Catalogue; onClose: () => void }) {
           <span className="mono-caps hidden text-white/50 sm:inline">
             {locked ? `${c.pages} pages` : `Page ${page + 1} of ${SAMPLES} samples`}
           </span>
-          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close preview" className="flex h-10 w-10 items-center justify-center rounded-md border border-white/15 transition-colors hover:bg-white hover:text-ink">
-            <X size={18} aria-hidden="true" />
+          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close preview" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 transition-colors hover:bg-white hover:text-ink">
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -386,7 +387,7 @@ export default function Catalogues() {
           </div>
         )}
       </div>
-      {open && <Viewer c={open} onClose={close} />}
+      {open && createPortal(<Viewer c={open} onClose={close} />, document.body)}
     </section>
   );
 }
