@@ -175,6 +175,8 @@ const T = {
   sky: [0.8725, 1],
 } as const;
 
+// extra scroll given to the services strip (while the truck drives along the band), as a share of the film
+const EXT = 0.11;
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const seg = (p: number, r: readonly [number, number]) => clamp((p - r[0]) / (r[1] - r[0]));
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -375,7 +377,7 @@ function StoryFilm() {
   const r = (k: string) => (el: HTMLElement | null) => {
     q.current[k] = el;
   };
-  const rowRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const cardRefs = useRef<(HTMLLIElement | null)[]>([]);
   const roadRefs = useRef<(HTMLLIElement | null)[]>([]);
   const valueRefs = useRef<(HTMLLIElement | null)[]>([]);
 
@@ -468,6 +470,8 @@ function StoryFilm() {
     let dpr = 1;
     let mobile = false;
     let p = 0;
+    let stripW = 0;
+    let cardX: number[] = [];
     let raf = 0;
 
     // ---------- images ----------
@@ -590,6 +594,10 @@ function StoryFilm() {
         if (cv.height !== h) cv.height = h;
       };
       fit(canvas, dpr);
+      // the strip's sizes come from one unit, so it scales with the screen
+      const u = vw < 768 || vw <= vh ? Math.min(vw / 430, 1.4) : Math.min(vw / 1440, vh / 960);
+      section!.style.setProperty('--u', `${u.toFixed(4)}px`);
+      stripW = 0; // measured again the next time the strip is on screen
       if (sea) {
         gdpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.35 : 1) * seaRes;
         fit(sea.canvas, gdpr);
@@ -627,7 +635,14 @@ function StoryFilm() {
       raf = 0;
       const rect = section!.getBoundingClientRect();
       const span = rect.height - vh;
-      p = span > 0 ? clamp(-rect.top / span) : 0;
+      {
+        // the raw scroll is mapped onto the film's timeline; the strip's stretch gets more scroll than the rest
+        const s0 = (span > 0 ? clamp(-rect.top / span) : 0) * (1 + EXT);
+        const a = T.release[1];
+        const L = T.rise[0] - a;
+        const k = EXT / L;
+        p = s0 < a ? s0 : s0 < a + L * (1 + k) ? a + (s0 - a) / (1 + k) : s0 - EXT;
+      }
       if (rect.top < vh * 2.5) startLoading();
       manageFrames();
 
@@ -1014,7 +1029,7 @@ function StoryFilm() {
       // the sea scene moves onto a fixed layer that sits over the next section; clouds drift in over part of
       // the sea, then the plane flies across and wipes the whole scene away right behind its wings, uncovering
       // the next section as it goes (like the reference: no white screen in between)
-      const skyA = T.sky[0] * span;
+      const skyA = ((T.sky[0] + EXT) / (1 + EXT)) * span;
       const skyB = span + vh * 0.95;
       const u = clamp((-rect.top - skyA) / (skyB - skyA));
       const skyOn = -rect.top > skyA - 10 && -rect.top < skyB;
@@ -1114,11 +1129,27 @@ function StoryFilm() {
       const reach = lerp(T.driveIn[0], T.driveIn[1], 0.55);
       const c0 = clamp((reach + 0.006 - p) / 0.022);
       show('copy0', c0, { transform: `translate3d(0,${((1 - c0) * 16).toFixed(1)}px,0)` });
-      show('panelCopy', win(p, T.shrink[0] + 0.015, T.rise[0] + 0.015, 0.12));
-      const row = $('row');
-      if (row) row.style.transform = `translate3d(${lerp(vw * 0.25, -Math.max(0, row.scrollWidth - vw * 0.7), seg(p, T.services)).toFixed(1)}px,0,0)`;
-      rowRefs.current.forEach((li, i) => {
-        if (li) li.style.opacity = String(ease(clamp((p - T.services[0] - i * 0.008) / 0.03)));
+      // the services strip slides across the band while the truck drives along it
+      const sOn = p > T.release[1] && p < T.rise[0] + 0.01;
+      set($('panelCopy'), { display: sOn ? '' : 'none' });
+      if (sOn && !stripW) {
+        const st = $('strip');
+        stripW = st ? st.scrollWidth : 0;
+        cardX = cardRefs.current.map((li) => (li ? li.offsetLeft : 0));
+      }
+      const rS = seg(p, [T.release[1] + 0.018, T.rise[0]]); // once the stacker has gone
+      const stripX = vw - rS * (stripW + vw);
+      const strip = $('strip');
+      if (strip) strip.style.transform = `translate3d(${stripX.toFixed(1)}px,0,0)`;
+      section!.style.setProperty('--ph', p > T.release[1] + 0.018 && p < T.rise[0] ? '1' : '0');
+      // each card's words sweep in from blue to white as it travels in from the right
+      cardRefs.current.forEach((li, i) => {
+        if (!li) return;
+        const left = stripX + (cardX[i] ?? 0);
+        const sP = clamp((0.98 - left / vw) / 0.3, -0.4, 1.6) * 100;
+        li.style.setProperty('--s1', `${(sP - 34).toFixed(1)}%`);
+        li.style.setProperty('--s2', `${(sP - 6).toFixed(1)}%`);
+        li.style.setProperty('--s3', `${(sP + 26).toFixed(1)}%`);
       });
       const roadT = seg(p, T.road);
       show('copy1', win(roadT, 0.42, 1.06, 0.12) * (1 - ease(seg(p, [T.hand[0], T.hand[0] + 0.02]))));
@@ -1177,7 +1208,7 @@ function StoryFilm() {
   }, []);
 
   return (
-    <section ref={sectionRef} id="services" aria-label="Our services" className="relative h-[1695vh] scroll-mt-24 bg-[#fbfbfb] md:h-[2070vh]">
+    <section ref={sectionRef} id="services" aria-label="Our services" className="relative h-[1880vh] scroll-mt-24 bg-[#fbfbfb] md:h-[2300vh]">
       <div className="sticky top-0 h-[100lvh] overflow-hidden">
         <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />
         <canvas ref={seaRef} aria-hidden="true" className="absolute inset-0 h-full w-full" style={{ display: 'none' }} />
@@ -1191,7 +1222,7 @@ function StoryFilm() {
         </div>
 
         {/* 4. the black panel under the truck */}
-        <div ref={r('panel')} className="absolute inset-x-0 z-[2] overflow-hidden" style={{ top: '100%' }}>
+        <div ref={r('panel')} className="absolute inset-x-0 bottom-0 z-[2] overflow-hidden" style={{ top: '100%' }}>
           {/* 1. intro, in white on the black ground strip */}
           <div ref={r('copy0')} className="container-x absolute inset-x-0 top-0 grid gap-x-12 gap-y-3 pt-6 text-white sm:pt-8 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
@@ -1202,32 +1233,39 @@ function StoryFilm() {
               From the supplier&apos;s door to yours, we handle each step and keep you posted along the way.
             </p>
           </div>
-          <div ref={r('panelCopy')} className="text-white" style={{ opacity: 0, visibility: 'hidden' }}>
-            <div className="container-x grid gap-6 pt-10 lg:grid-cols-12 lg:pt-14">
-              <div className="lg:col-span-5">
-                <p className="eyebrow eyebrow-light">What we do</p>
-                <h3 className="mt-4 font-display text-[30px] font-medium leading-[1.03] sm:text-[48px]">Six services. One team.</h3>
+          <div ref={r('panelCopy')} className="absolute inset-0 text-white" style={{ display: 'none' }}>
+            <div ref={r('strip')} className="kv-strip absolute left-0 flex items-start will-change-transform">
+              <div className="kv-lead flex shrink-0">
+                <h2 className="kv-head font-display font-semibold uppercase leading-[0.98] tracking-[-0.01em]">
+                  <span className="block whitespace-nowrap">Everything you need,</span>
+                  <span className="block whitespace-nowrap">sourced and shipped.</span>
+                  <span className="block whitespace-nowrap text-[#78a1e3]">Under one team.</span>
+                </h2>
+                <div className="kv-paras space-y-[1em] text-white/60">
+                  <p>From the first supplier search to the last mile, we handle every step of your order.</p>
+                  <p>One partner means one point of contact and a clear view of your order from factory to door.</p>
+                </div>
               </div>
-              <p className="max-w-md text-[15px] leading-[1.65] text-white/70 lg:col-span-4 lg:col-start-9 lg:pt-8 lg:text-[16px]">
-                One partner for the whole journey, so nothing gets lost between suppliers, inspectors and carriers.
-              </p>
+              <ul className="flex shrink-0">
+                {services.map((sv, i) => {
+                  const Icon = sv.icon;
+                  return (
+                    <li
+                      key={sv.title}
+                      ref={(el) => {
+                        cardRefs.current[i] = el;
+                      }}
+                      className={`kv-card shrink-0 ${i ? 'border-l border-white/[0.12]' : ''}`}
+                    >
+                      <Icon aria-hidden="true" strokeWidth={1.4} className="kv-icon text-white" />
+                      <h3 className="kv-sweep kv-title font-display font-semibold uppercase leading-[1.05]">{sv.title}</h3>
+                      <p className="kv-sweep kv-body leading-[1.5]">{sv.description}</p>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
-            <ul ref={r('row')} className="mt-10 flex gap-10 pl-6 will-change-transform lg:mt-14 lg:gap-14">
-              {services.map((sv, i) => (
-                <li
-                  key={sv.title}
-                  ref={(el) => {
-                    rowRefs.current[i] = el;
-                  }}
-                  className="w-[210px] shrink-0 border-l border-white/20 pl-4 lg:w-[250px]"
-                  style={{ opacity: 0 }}
-                >
-                  <p className="font-display text-[22px] font-medium leading-none text-sky">{String(i + 1).padStart(2, '0')}</p>
-                  <p className="mt-2 font-display text-[18px] leading-tight lg:text-[20px]">{sv.title}</p>
-                  <p className="mt-1 text-[13px] leading-[1.5] text-white/60 lg:text-[14px]">{sv.short}</p>
-                </li>
-              ))}
-            </ul>
+            <span className="kv-pill absolute left-1/2 rounded-full border border-white/70 font-medium uppercase tracking-[0.1em]">Our services</span>
           </div>
         </div>
 
