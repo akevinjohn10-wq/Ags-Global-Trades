@@ -11,7 +11,8 @@ import { requestEnquiry } from '@/lib/enquiry';
 const SAMPLES = 3; // public sample pages per catalogue (0 = cover)
 const LOCKED = SAMPLES; // index of the locked "full catalogue" slide
 
-const src = (slug: string, i: number) => `/catalogues/${slug}-${i === LOCKED ? 'locked' : i}.webp`;
+// ?v=2: the pages were redrawn with the new logo, so browsers fetch them again instead of a cached copy
+const src = (slug: string, i: number) => `/catalogues/${slug}-${i === LOCKED ? 'locked' : i}.webp?v=2`;
 const phoneDigits = contactDetails.phone.replace(/\D/g, '');
 const whatsappDigits = contactDetails.whatsapp.replace(/\D/g, '');
 
@@ -103,7 +104,7 @@ function Viewer({ c, onClose }: { c: Catalogue; onClose: () => void }) {
   }, [page]);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`${c.title} catalogue preview`} className="cat-viewer fixed inset-0 z-[120] flex flex-col bg-[#060A18] text-white" onContextMenu={(e) => e.preventDefault()}>
+    <div role="dialog" aria-modal="true" aria-label={`${c.title} catalogue preview`} className="cat-viewer fixed inset-0 z-[120] flex flex-col bg-[#060A18]/80 text-white backdrop-blur-md" onContextMenu={(e) => e.preventDefault()}>
       <div className="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-4 sm:px-8">
         <div className="flex min-w-0 items-center gap-4">
           <LogoMark height={28} className="hidden sm:block" />
