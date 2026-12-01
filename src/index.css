@@ -807,3 +807,6 @@ html[data-menu-open] .hero-fly { opacity: 0 !important; visibility: hidden; }
 }
 /* below-the-fold sections skip layout and paint until they come near the screen */
 #gallery, #faq, #contact, footer { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+/* locked catalogue card: a thin glowing blue edge */
+.cat-lock { background: linear-gradient(145deg, rgba(169,188,255,0.55), rgba(62,91,176,0.15) 40%, rgba(255,255,255,0.06) 70%, rgba(120,161,227,0.4)); box-shadow: 0 40px 100px -30px rgba(3,8,30,0.9), 0 0 60px -20px rgba(62,91,176,0.5); }

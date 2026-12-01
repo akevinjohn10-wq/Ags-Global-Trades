@@ -104,7 +104,7 @@ function Viewer({ c, onClose }: { c: Catalogue; onClose: () => void }) {
   }, [page]);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`${c.title} catalogue preview`} className="cat-viewer fixed inset-0 z-[120] flex flex-col bg-[#060A18]/80 text-white backdrop-blur-md" onContextMenu={(e) => e.preventDefault()}>
+    <div role="dialog" aria-modal="true" aria-label={`${c.title} catalogue preview`} className="cat-viewer fixed inset-0 z-[120] flex flex-col bg-[#060C26]/[0.93] text-white backdrop-blur-xl" onContextMenu={(e) => e.preventDefault()}>
       <div className="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-4 sm:px-8">
         <div className="flex min-w-0 items-center gap-4">
           <LogoMark height={28} className="hidden sm:block" />
@@ -158,16 +158,55 @@ function Viewer({ c, onClose }: { c: Catalogue; onClose: () => void }) {
           )}
           {locked && (
             <div className="absolute inset-0 flex items-center justify-center p-4">
-              <div data-lenis-prevent className="max-h-full w-full max-w-md overflow-y-auto rounded-lg border border-white/10 bg-[#0A1640] p-6 sm:p-8">
-                <span className="flex h-11 w-11 items-center justify-center rounded-md bg-accent">
-                  <Lock size={18} aria-hidden="true" />
-                </span>
-                <h4 className="mt-5 font-display text-[24px] font-medium leading-tight">Get the full {c.pages}-page catalogue</h4>
-                <p className="mt-3 text-[15px] lg:text-[16px] leading-[1.65] text-white/65">
-                  Full specifications, sizes, packing and loading details. Contact us and we will send the PDF with prices for your quantity.
-                </p>
-                <div className="mt-6">
-                  <RequestOptions text={requestText(c)} subject={`${c.title} catalogue request`} onForm={toForm} tone="dark" />
+              <div data-lenis-prevent className="cat-lock relative max-h-full w-full max-w-[440px] overflow-y-auto rounded-[22px] p-[1px]">
+                <div className="relative overflow-hidden rounded-[21px] bg-[#0B1433]/95 px-6 pb-6 pt-7 sm:px-8 sm:pb-8 sm:pt-9">
+                  <span aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 h-64 w-64 rounded-full bg-[#3E5BB0]/35 blur-3xl" />
+                  <span aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-20 h-64 w-64 rounded-full bg-[#78A1E3]/15 blur-3xl" />
+                  <div className="relative">
+                    <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-[#A9BCFF]">
+                      <Lock size={13} strokeWidth={2} aria-hidden="true" /> Full catalogue
+                    </div>
+                    <h4 className="mt-4 font-apple text-[28px] font-semibold leading-[1.08] tracking-[-0.02em] sm:text-[32px]">
+                      All {c.pages} pages,
+                      <br />
+                      <span className="text-[#A9BCFF]">with your prices.</span>
+                    </h4>
+                    <ul className="mt-5 space-y-2.5 text-[14px] leading-snug text-white/70 sm:text-[15px]">
+                      {['Full specifications and sizes', 'Packing and container loading', 'Prices quoted for your quantity'].map((t) => (
+                        <li key={t} className="flex items-center gap-3">
+                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[11px] text-[#A9BCFF]">✓</span>
+                          {t}
+                        </li>
+                      ))}
+                    </ul>
+                    <a
+                      href={`https://wa.me/${whatsappDigits}?text=${encodeURIComponent(requestText(c))}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group mt-7 flex items-center justify-between rounded-full bg-white py-2 pl-6 pr-2 text-[15px] font-medium text-[#0A1640] transition-transform duration-300 hover:-translate-y-0.5"
+                    >
+                      Get it on WhatsApp
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0A1640] text-white transition-transform duration-300 group-hover:rotate-45">
+                        <ArrowUpRight size={18} aria-hidden="true" />
+                      </span>
+                    </a>
+                    <div className="mt-3 grid grid-cols-3 gap-2">
+                      {[
+                        { label: 'Email', icon: Mail, href: `mailto:${contactDetails.email}?subject=${encodeURIComponent(`${c.title} catalogue request`)}&body=${encodeURIComponent(requestText(c))}` },
+                        { label: 'Call', icon: Phone, href: `tel:+${phoneDigits}` },
+                      ].map(({ label, icon: Icon, href }) => (
+                        <a key={label} href={href} className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] py-3 text-[13px] text-white/80 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white">
+                          <Icon size={17} strokeWidth={1.6} aria-hidden="true" />
+                          {label}
+                        </a>
+                      ))}
+                      <button type="button" onClick={toForm} className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] py-3 text-[13px] text-white/80 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white">
+                        <MessageCircle size={17} strokeWidth={1.6} aria-hidden="true" />
+                        Enquiry
+                      </button>
+                    </div>
+                    <p className="mt-4 text-center text-[12px] text-white/40">We usually reply within one business day.</p>
+                  </div>
                 </div>
               </div>
             </div>
