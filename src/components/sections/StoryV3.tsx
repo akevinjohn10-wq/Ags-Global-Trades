@@ -790,7 +790,7 @@ function StoryFilm() {
           //    drives off and the stacker is left behind. Nothing fades: every part is moved.
           const lift = ease(seg(p, T.lift));
           const low = easeIO(seg(p, T.lower));
-          const swap = ease(seg(p, T.swap));
+          const swap = ease(seg(p, [T.lower[1], T.lower[1] + 0.004])); // only once it has landed, so the two never sit apart
           const rel = ease(seg(p, T.release));
           const leave = easeIO(seg(p, [T.release[1] - 0.006, T.release[1] + 0.055]));
           // container: held box (stage 159..1124 x 300..566) -> lands exactly on the truck's container
@@ -808,9 +808,8 @@ function StoryFilm() {
           const headDy = cy0 - BY0 - 90 * rel;
           clipTop(() => {
             // behind: lower body and the chassis column (seen when the container is up or gone)
-            // the stacker's body fades away behind the truck as it drives in, so only the spreader and box are left
-            const lowA = 1 - ease(seg(p, [lerp(T.truckIn[0], T.truckIn[1], 0.3), lerp(T.truckIn[0], T.truckIn[1], 0.6)]));
-            drawImg(one['fk3-low'], OX + (LOW.x + fx) * K, OY + LOW.y * K, LOW.w * K, LOW.h * K, lowA);
+            // the stacker's body stays behind the truck the whole time
+            drawImg(one['fk3-low'], OX + (LOW.x + fx) * K, OY + LOW.y * K, LOW.w * K, LOW.h * K);
             // the truck (empty, then the identical loaded frame once the box is down)
             const tx = (1 - easeOut(seg(p, T.truckIn))) * 1700;
             const [rx, ry, rw, rh] = R_({ ...RISE, x: RISE.x + tx });
@@ -846,8 +845,7 @@ function StoryFilm() {
                 g!.restore();
               }
             }
-            // the spreader lets go, rises and fades out
-            drawImg(one['fk3-head'], OX + (HEAD.x + fx) * K, OY + (HEAD.y + headDy) * K, HEAD.w * K, HEAD.h * K, 1 - ease(clamp((rel - 0.35) / 0.65)));
+            drawImg(one['fk3-head'], OX + (HEAD.x + fx) * K, OY + (HEAD.y + headDy) * K, HEAD.w * K, HEAD.h * K);
           });
         } else {
           // 5. the camera rises over the truck, which stays on the road (frames are cut out)
