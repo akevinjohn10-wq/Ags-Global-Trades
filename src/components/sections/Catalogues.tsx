@@ -158,23 +158,23 @@ function Viewer({ c, onClose }: { c: Catalogue; onClose: () => void }) {
           )}
           {locked && (
             <div className="absolute inset-0 flex items-center justify-center p-4">
-              <div data-lenis-prevent className="cat-lock relative max-h-full w-full max-w-[440px] overflow-y-auto rounded-[22px] p-[1px]">
-                <div className="relative overflow-hidden rounded-[21px] bg-[#0B1433]/95 px-6 pb-6 pt-7 sm:px-8 sm:pb-8 sm:pt-9">
-                  <span aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 h-64 w-64 rounded-full bg-[#3E5BB0]/35 blur-3xl" />
-                  <span aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-20 h-64 w-64 rounded-full bg-[#78A1E3]/15 blur-3xl" />
+              <div data-lenis-prevent className="cat-lock relative max-h-full w-full max-w-[440px] overflow-y-auto p-[1px]">
+                <div className="relative overflow-hidden bg-[#1c1d21] px-6 pb-6 pt-7 sm:px-8 sm:pb-8 sm:pt-9">
+                  <span aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 h-64 w-64 rounded-full bg-white/[0.07] blur-3xl" />
+                  <span aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-20 h-64 w-64 rounded-full bg-white/[0.04] blur-3xl" />
                   <div className="relative">
-                    <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-[#A9BCFF]">
+                    <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-white/55">
                       <Lock size={13} strokeWidth={2} aria-hidden="true" /> Full catalogue
                     </div>
                     <h4 className="mt-4 font-apple text-[28px] font-semibold leading-[1.08] tracking-[-0.02em] sm:text-[32px]">
                       All {c.pages} pages,
                       <br />
-                      <span className="text-[#A9BCFF]">with your prices.</span>
+                      <span className="text-white/55">with your prices.</span>
                     </h4>
                     <ul className="mt-5 space-y-2.5 text-[14px] leading-snug text-white/70 sm:text-[15px]">
                       {['Full specifications and sizes', 'Packing and container loading', 'Prices quoted for your quantity'].map((t) => (
                         <li key={t} className="flex items-center gap-3">
-                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[11px] text-[#A9BCFF]">✓</span>
+                          <span className="flex h-5 w-5 shrink-0 items-center justify-center bg-white/10 text-[11px] text-white/80">✓</span>
                           {t}
                         </li>
                       ))}
@@ -183,10 +183,10 @@ function Viewer({ c, onClose }: { c: Catalogue; onClose: () => void }) {
                       href={`https://wa.me/${whatsappDigits}?text=${encodeURIComponent(requestText(c))}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group mt-7 flex items-center justify-between rounded-full bg-white py-2 pl-6 pr-2 text-[15px] font-medium text-[#0A1640] transition-transform duration-300 hover:-translate-y-0.5"
+                      className="group mt-7 flex items-center justify-between bg-white py-2 pl-5 pr-2 text-[15px] font-medium text-[#1B1E24] transition-colors duration-300 hover:bg-white/90"
                     >
                       Get it on WhatsApp
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0A1640] text-white transition-transform duration-300 group-hover:rotate-45">
+                      <span className="flex h-10 w-10 items-center justify-center bg-[#1B1E24] text-white transition-transform duration-300 group-hover:rotate-45">
                         <ArrowUpRight size={18} aria-hidden="true" />
                       </span>
                     </a>
@@ -195,12 +195,12 @@ function Viewer({ c, onClose }: { c: Catalogue; onClose: () => void }) {
                         { label: 'Email', icon: Mail, href: `mailto:${contactDetails.email}?subject=${encodeURIComponent(`${c.title} catalogue request`)}&body=${encodeURIComponent(requestText(c))}` },
                         { label: 'Call', icon: Phone, href: `tel:+${phoneDigits}` },
                       ].map(({ label, icon: Icon, href }) => (
-                        <a key={label} href={href} className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] py-3 text-[13px] text-white/80 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white">
+                        <a key={label} href={href} className="flex flex-col items-center gap-1.5 border border-white/10 bg-white/[0.04] py-3 text-[13px] text-white/80 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white">
                           <Icon size={17} strokeWidth={1.6} aria-hidden="true" />
                           {label}
                         </a>
                       ))}
-                      <button type="button" onClick={toForm} className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] py-3 text-[13px] text-white/80 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white">
+                      <button type="button" onClick={toForm} className="flex flex-col items-center gap-1.5 border border-white/10 bg-white/[0.04] py-3 text-[13px] text-white/80 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white">
                         <MessageCircle size={17} strokeWidth={1.6} aria-hidden="true" />
                         Enquiry
                       </button>

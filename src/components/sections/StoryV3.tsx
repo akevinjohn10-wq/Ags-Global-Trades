@@ -162,7 +162,8 @@ const KV_ANG = [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
 // the cut-out truck (kv-truck.webp) is this box of the last frame; wheel turns are slowed to read clearly
 const KV_CUT = { x0: 300, y0: 270, x1: 1290, y1: 484 };
 const WHEEL_K = 0.35;
-const NO_LINES = true; // plain roads: no lane markings anywhere
+const NO_LINES = false;
+const LINE = 'rgba(255,255,255,0.16)'; // one dark-grey centre line, under the middle of the truck
 const STRIP_TURN = 46; // radians the wheels turn while the services strip slides past
 const RISE_TRUCK = { x0: 57, x1: 1217, y0: 188, y1: 548 }; // our truck in the first camera-rise frame (1280 x 720)
 
@@ -747,7 +748,7 @@ function StoryFilm() {
       if (NO_LINES || alpha <= 0.01) return;
       const dl = 120 * scale;
       const gap = 140 * scale;
-      g!.fillStyle = `rgba(255,255,255,${(0.55 * alpha).toFixed(3)})`;
+      g!.fillStyle = `rgba(255,255,255,${(0.16 * alpha).toFixed(3)})`;
       const off = travelled % (dl + gap);
       for (let x = -off - (dl + gap); x < vw + dl; x += dl + gap) g!.fillRect(x, y - 7 * scale, dl, 14 * scale);
     }
@@ -828,10 +829,10 @@ function StoryFilm() {
         // lane lines fade in where the road scene draws them (same spacing and phase, so nothing jumps)
         const la = NO_LINES ? 0 : ease(clamp((t - 0.55) / 0.35));
         if (la > 0.01) {
-          g!.fillStyle = `rgba(255,255,255,${(0.5 * la).toFixed(3)})`;
+          g!.fillStyle = `rgba(255,255,255,${(0.16 * la).toFixed(3)})`;
           const per = 260 * zS;
           const x0 = ex + ((((-14000 % 260) + 260) % 260) - 260) * zS;
-          for (const d of [-LANE, LANE]) {
+          for (const d of [0]) {
             const y = ey + d * zS - 7 * zS;
             for (let x = x0 - Math.ceil(x0 / per + 1) * per; x < vw; x += per) g!.fillRect(x, y, 120 * zS, 14 * zS);
           }
@@ -1010,6 +1011,18 @@ function StoryFilm() {
         g!.stroke();
         g!.fillStyle = ROAD;
         g!.fillRect(XS - WR / 2, -WR / 2, WR, WR + 2);
+        // one dashed centre line, straight then round the bend and down the road, right under the truck
+        g!.strokeStyle = LINE;
+        g!.lineWidth = 14;
+        g!.setLineDash([120, 140]);
+        g!.lineDashOffset = 0;
+        g!.beginPath();
+        g!.moveTo(-14000, 0);
+        g!.lineTo(A, 0);
+        g!.arc(A, R, R, -Math.PI / 2, 0);
+        g!.lineTo(XS, S_END + 6000);
+        g!.stroke();
+        g!.setLineDash([]);
         // the truck rides the page: it goes up and away with it as the ship comes in underneath
         g!.translate(px, py);
         g!.rotate(hd);
