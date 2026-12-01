@@ -319,7 +319,7 @@ let W = 0, H = 0, DPR = 1, center = [0, 0], scale = 1, mobile = false;
 function resize() {
   const r = stage.getBoundingClientRect();
   W = r.width; H = r.height; mobile = W < 900;
-  DPR = Math.min(window.devicePixelRatio || 1, 1.5) * quality;
+  DPR = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5) * quality; // phones: fewer pixels, same look
   const maxPx = 4.2e6; if (W*H*DPR*DPR > maxPx) DPR = Math.sqrt(maxPx/(W*H));   // up to a full 4K frame
   glCanvas.width = Math.round(W*DPR); glCanvas.height = Math.round(H*DPR);
   const fd = Math.min(window.devicePixelRatio || 1, 2);

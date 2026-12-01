@@ -10,7 +10,7 @@
       ]
     },
     {
-      "source": "/(videos|story|images)/(.*)",
+      "source": "/(videos|story|images|globe)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

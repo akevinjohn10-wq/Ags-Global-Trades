@@ -43,6 +43,8 @@ export default function Hero() {
   const stageRef = useRef(0);
   const [pinned, setPinned] = useState<Hub | null>(null);
   const controls = useRef<GlobeHandle | null>(null);
+  const coveredRef = useRef(false);
+  const globeWrapRef = useRef<HTMLDivElement>(null);
   const pinnedRegion = pinned ? (pinned.name === homeHub.name ? 'Home base' : 'Sourcing & delivery') : '';
 
   const closePin = () => {
@@ -84,13 +86,18 @@ export default function Hero() {
     // where the slot sits with the copy at rest (page coords), and the header logo (fixed); measured
     // once and reused, so each scroll frame is pure math. Live-measured during the entrance.
     let g = geo.current;
-    if (!g || !settledRef.current) {
+    // measure only while the hero is pinned on screen (past it, the slot has scrolled away)
+    const heroEl = document.getElementById('home');
+    const pinned = !heroEl || window.scrollY <= heroEl.offsetTop + heroEl.offsetHeight - window.innerHeight;
+    if (!g && !pinned) return;
+    if (!g || (!settledRef.current && pinned)) {
       const a = slot.getBoundingClientRect();
       const b = navSvg.getBoundingClientRect();
-      g = { sx: a.left, sy: a.top + window.scrollY - liftRef.current, sh: a.height || 1, nx: b.left, ny: b.top, nh: b.height || 1 };
+      g = { sx: a.left, sy: a.top - liftRef.current, sh: a.height || 1, nx: b.left, ny: b.top, nh: b.height || 1 };
       if (settledRef.current) geo.current = g;
     }
-    const a = { left: g.sx, top: g.sy - window.scrollY, height: g.sh };
+    // the hero is sticky, so the slot keeps its place on screen (only the copy's own lift moves it)
+    const a = { left: g.sx, top: g.sy, height: g.sh };
     const b = { left: g.nx, top: g.ny, height: g.nh };
     const lift = 0;
     const raw = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.5)));
@@ -170,6 +177,15 @@ export default function Hero() {
         skyRef.current.style.opacity = String(Math.min(1, k * 1.6));
         skyRef.current.style.transform = `translate(-50%, -50%) scale(${(0.02 + k * 1.7).toFixed(4)})`;
       }
+      // once the flash covers the screen, nothing behind it is visible: stop the globe, rays and dust
+      // drawing (display:none also tells their own observers to pause), and start them again on the way back
+      const covered = d > 0.78;
+      if (covered !== coveredRef.current) {
+        coveredRef.current = covered;
+        controls.current?.setRunning(!covered);
+        for (const r of [raysRef, dustRef]) if (r.current) r.current.style.display = covered ? 'none' : '';
+        if (globeWrapRef.current) globeWrapRef.current.style.visibility = covered ? 'hidden' : '';
+      }
     };
     const onResize = () => {
       geo.current = null;
@@ -191,6 +207,7 @@ export default function Hero() {
       <div className={`${reduce ? 'relative' : 'sticky top-0'} isolate h-[100svh] min-h-[640px] overflow-hidden`}>
         {/* Interactive globe */}
         <div
+          ref={globeWrapRef}
           className={`absolute inset-0 transition-opacity duration-[1400ms] ${entered ? 'opacity-100' : 'opacity-0'} ${wide ? '' : 'pointer-events-none'}`}
         >
           <div ref={mapRef} className="h-full w-full origin-[66%_50%] will-change-transform">

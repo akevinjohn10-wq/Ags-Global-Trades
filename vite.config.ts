@@ -10,6 +10,14 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // libraries in their own long-cached files, so a site update only re-downloads the site's own code
+        manualChunks: { react: ['react', 'react-dom'], motion: ['lenis', 'ogl'] },
+      },
+    },
+  },
   optimizeDeps: {
     exclude: ['lucide-react'],
   },

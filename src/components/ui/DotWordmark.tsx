@@ -47,6 +47,7 @@ export default function DotWordmark({ text, className = '' }: DotWordmarkProps) 
       }
       const realW = o.measureText(text).width;
       o.fillText(text, (w - realW) / 2, h / 2);
+      if (!off.width || !off.height) return; // not laid out yet
       const data = o.getImageData(0, 0, off.width, off.height).data;
       const list: number[] = [];
       for (let y = 0; y < off.height; y += gap) {
