@@ -167,18 +167,6 @@ const LINE = 'rgba(255,255,255,0.16)'; // one dark-grey centre line, under the m
 const STRIP_TURN = 46; // radians the wheels turn while the services strip slides past
 const RISE_TRUCK = { x0: 57, x1: 1217, y0: 188, y1: 548 }; // our truck in the first camera-rise frame (1280 x 720)
 
-
-// ---------- the turn clip: the camera swings over the truck from the side to straight down ----------
-const TURN = 143;
-// the road band's top and bottom rows in every turn frame (1920 x 1080); it runs the full width
-const TURN_BAND: number[][] = [[760,1079],[760,1079],[759,1079],[759,1079],[758,1079],[757,1079],[756,1079],[754,1079],[752,1079],[750,1079],[748,1079],[745,1079],[743,1079],[740,1079],[737,1079],[733,1079],[729,1079],[725,1079],[720,1079],[716,1079],[711,1079],[706,1079],[701,1079],[695,1079],[689,1079],[683,1079],[677,1079],[670,1079],[663,1079],[656,1079],[648,1079],[640,1079],[633,1079],[625,1079],[616,1079],[608,1079],[599,1079],[590,1079],[581,1079],[572,1079],[562,1079],[553,1079],[543,1079],[533,1079],[523,1079],[513,1079],[503,1079],[493,1079],[482,1079],[472,1079],[462,1079],[452,1079],[441,1079],[431,1079],[421,1079],[411,1079],[402,1079],[392,1079],[382,1079],[373,1079],[364,1079],[355,1079],[347,1079],[338,1079],[330,1079],[323,1079],[315,1079],[308,1079],[301,1079],[294,1079],[288,1079],[282,1079],[276,1079],[271,1079],[265,1079],[260,1079],[256,1073],[251,1065],[247,1056],[243,1047],[240,1037],[236,1029],[233,1020],[230,1012],[224,994],[222,986],[220,978],[218,970],[216,962],[214,954],[213,946],[211,938],[210,930],[209,923],[208,915],[207,908],[206,901],[205,894],[205,887],[204,880],[204,874],[203,867],[203,861],[203,854],[203,849],[203,843],[204,837],[204,832],[204,827],[205,821],[205,816],[206,811],[207,807],[207,802],[208,797],[209,793],[210,789],[211,785],[212,781],[213,777],[214,773],[215,769],[216,766],[217,762],[219,759],[220,756],[221,753],[222,749],[224,747],[225,744],[227,741],[229,739],[232,733],[233,731],[235,728],[235,727],[235,727],[235,727],[235,727],[235,727],[235,727],[235,727],[235,727]];
-const TURN_P0 = [906.5, 557]; // the truck's middle in the first frame
-const TURN_P1 = [855.5, 418]; // and in the last
-const TURN_L0 = 1711; // the truck's length in the first frame
-const TURN_END = { x0: 523, x1: 1188, cy: 418 }; // the truck (back of box to front of cab) in the last frame
-const TURN_ROAD = '#111416'; // the clip's own road black
-const TURN_CROP = { x: 510, y: 340, w: 690, h: 155 }; // turn-truck.webp: that truck keyed off the road
-
 // ---------- world (top view) ----------
 const TL = 1155 * TS;
 const WR = 1000; // road width: about three trucks across, like the reference
@@ -538,7 +526,6 @@ function StoryFilm() {
     const one: Record<string, HTMLImageElement> = {};
     const kvF: (HTMLImageElement | null)[] = new Array(KV).fill(null);
     const riseCut: (HTMLImageElement | null)[] = new Array(FRAMES).fill(null);
-    const turnF: (HTMLImageElement | null)[] = new Array(TURN).fill(null);
     const ship: (HTMLImageElement | null)[] = new Array(SHIP).fill(null);
     let loading = false;
     // Only the frames for the scene on screen and the next one stay in memory: the four sets together are
@@ -549,7 +536,6 @@ function StoryFilm() {
     type Group = { arr: (HTMLImageElement | null)[]; n: number; path: (i: number) => string; r: readonly [number, number]; on: boolean; timers: number[]; keep0?: boolean; delay: number };
     const groups: Group[] = [
       { arr: kvF, n: KV, path: (i) => `kv${dir()}/${pad(i)}.webp`, r: [0, T.rise[0]], on: false, timers: [], keep0: true, delay: 0 },
-      { arr: turnF, n: TURN, path: (i) => `turn${dir()}/${pad(i)}.webp`, r: [T.swapTruck[0], T.road[0]], on: false, timers: [], delay: 0 },
       { arr: ship, n: SHIP, path: (i) => `ship7${dir()}/${pad(i)}.webp`, r: [T.hand[0], 1], on: false, timers: [], delay: 300 },
     ];
     const coarseToFine = (n: number) => {
@@ -591,7 +577,6 @@ function StoryFilm() {
       loading = true;
       one['truck-top-cab'] = img(V('truck-top-cab.webp'));
       one['kv-truck'] = img(V('kv-truck.webp'));
-      one['turn-truck'] = img(V('turn-truck.webp'));
       one['truck-top-box'] = img(V('truck-top-box-s.webp')); // silver, like the clip's container
       kvF[0] = img(V(`kv${dir()}/000.webp`)); // the first frame first, so the scene never opens empty
       // the band below the clip is filled in the clip's own (decoded) black, so no seam shows on phones
@@ -813,156 +798,87 @@ function StoryFilm() {
 
       // ===================== the handling clip, the services strip, then the rise (1-5) =====================
       if (p < T.road[0] && p >= T.swapTruck[0]) {
-        // 5. the camera closes in on the truck, swings up over it to straight down (the turn clip), and the
-        //    clip's road becomes ours. The clip is placed by one smooth mapping the whole way: at its first
-        //    frame its truck sits where the zoomed-in truck is, at its last exactly on the road scene's truck.
-        const t = seg(p, [T.swapTruck[0], T.road[0]]);
+        // 5. the clip's own truck (cut out of its last frame) glides to the middle and the camera tips over it
+        //    into the top view, at one size the whole way; its band widens into the road around it.
+        const t = easeIO(seg(p, [T.swapTruck[0], T.road[0]]));
         const [cx, cy, cw, ch] = kvRect;
         const sk = cw / KV_W;
-        const z = truckZ();
+        const zSide = sideZ();
+        const zS = lerp(zSide, truckZ(), t);
+        const c0x = cx + KV_TRUCK.x0 * sk;
+        const c1x = cx + KV_TRUCK.x1 * sk;
+        const c0y = cy + KV_TRUCK.y0 * sk;
+        const c1y = cy + KV_TRUCK.y1 * sk;
+        const sMidX = (c0x + c1x) / 2;
+        const sMidY = (c0y + c1y) / 2;
+        // where the road scene picks the truck up: its cab origin at (ex, ey); the truck's middle sits midOff behind
+        const midOff = (1217 - 639.5) * TS - TOP_LEN / 2;
         const ex = vw / 2;
         const ey = vh * (mobile ? 0.42 : 0.4);
-        const front = (1217 - 639.5) * TS;
-        const roll = (p - T.swapTruck[0]) * vw * 6;
-        // end mapping: the last frame's truck on top of the drawn top view
-        const s1 = (TOP_LEN * z) / (TURN_END.x1 - TURN_END.x0);
-        const q1x = ex + (front - TOP_LEN) * z + (TURN_P1[0] - TURN_END.x0) * s1;
-        const q1y = ey + (TURN_P1[1] - TURN_END.cy) * s1;
-        // start mapping: the first frame's truck nearly the width of the screen, in the middle
-        const s0 = Math.min(((mobile ? 0.94 : 0.8) * vw) / TURN_L0, (0.55 * vh) / 404);
-        const q0x = vw / 2;
-        const q0y = ey + (mobile ? 0 : 0.04 * vh);
-        const map = (e: number) => {
-          const s = s0 * Math.pow(s1 / s0, e);
-          const px = lerp(TURN_P0[0], TURN_P1[0], e);
-          const py = lerp(TURN_P0[1], TURN_P1[1], e);
-          return [lerp(q0x, q1x, e) - px * s, lerp(q0y, q1y, e) - py * s, s] as const;
-        };
-        const tZoom = 0.15; // closing in on the truck
-        const tC0 = 0.13; // the clip runs from here...
-        const tC1 = 0.88; // ...to here, then its road settles into ours
+        const mx = lerp(sMidX, ex + midOff * zS, t);
+        const my = lerp(sMidY, ey, t);
+        const tip = ease(clamp((t - 0.4) / 0.14)); // a quick cross-fade, so the two views never sit on top of each other
         g!.fillStyle = BG;
         g!.fillRect(0, 0, vw, vh);
-
-        // (a) the side view grows into the clip's first frame: same box, same ground line
-        const aClip = ease(clamp((t - tC0) / 0.05));
-        if (aClip < 1) {
-          const a = easeIO(clamp(t / tZoom));
-          const [X0, Y0, S0] = map(0);
-          const c0x = cx + KV_TRUCK.x0 * sk;
-          const c1x = cx + KV_TRUCK.x1 * sk;
-          const c1y = cy + KV_TRUCK.y1 * sk;
-          const kz = lerp(1, ((1762 - 51) * S0) / (c1x - c0x), a);
-          const ax = lerp(c0x, X0 + 51 * S0, a);
-          const ay = lerp(c1y, Y0 + 759 * S0, a);
-          const edgeY = ay + (cy + KV_EDGE * ch - c1y) * kz;
-          g!.fillStyle = bandFill;
-          g!.fillRect(0, edgeY, vw, vh - edgeY + 2);
-          const cut = one['kv-truck'];
-          if (ready(cut)) {
-            const rw = (KV_CUT.x1 - KV_CUT.x0) * sk;
-            const rh = (KV_CUT.y1 - KV_CUT.y0) * sk;
-            const rx = cx + KV_CUT.x0 * sk;
-            const ry = cy + KV_CUT.y0 * sk;
-            const nk = cut!.naturalWidth / (KV_CUT.x1 - KV_CUT.x0);
+        // the band under the wheels moves with the truck and closes into the road around it
+        const edgeY = my + (cy + KV_EDGE * ch - sMidY) * (zS / zSide);
+        const bTop = lerp(edgeY, ey - (WR / 2) * zS, ease(clamp((t - 0.1) / 0.6)));
+        const bBot = lerp(vh + 2, ey + (WR / 2) * zS, ease(clamp((t - 0.2) / 0.7)));
+        g!.fillStyle = ROAD;
+        g!.fillRect(0, bTop, vw, Math.max(0, bBot - bTop));
+        // lane lines fade in where the road scene draws them (same spacing and phase, so nothing jumps)
+        const la = NO_LINES ? 0 : ease(clamp((t - 0.55) / 0.35));
+        if (la > 0.01) {
+          g!.fillStyle = `rgba(255,255,255,${(0.16 * la).toFixed(3)})`;
+          const per = 260 * zS;
+          const x0 = ex + ((((-14000 % 260) + 260) % 260) - 260) * zS;
+          for (const d of [0]) {
+            const y = ey + d * zS - 7 * zS;
+            for (let x = x0 - Math.ceil(x0 / per + 1) * per; x < vw; x += per) g!.fillRect(x, y, 120 * zS, 14 * zS);
+          }
+        }
+        // the cut-out side view, flattening as the camera climbs over it; its wheels roll as it pulls away
+        const cut = one['kv-truck'];
+        const aSide = 1 - tip;
+        const roll = (p - T.swapTruck[0]) * vw * 6;
+        if (ready(cut) && aSide > 0.002) {
+          const rw = (KV_CUT.x1 - KV_CUT.x0) * sk;
+          const rh = (KV_CUT.y1 - KV_CUT.y0) * sk;
+          const rx = cx + KV_CUT.x0 * sk;
+          const ry = cy + KV_CUT.y0 * sk;
+          const nk = cut!.naturalWidth / (KV_CUT.x1 - KV_CUT.x0);
+          g!.save();
+          g!.globalAlpha = aSide;
+          g!.translate(mx, my);
+          g!.scale(zS / zSide, zS / zSide);
+          g!.translate(-sMidX, -sMidY);
+          g!.drawImage(cut!, rx, ry, rw, rh);
+          const rr = KV_WHEEL_R * sk;
+          const ang = KV_ANG[KV - 1] * WHEEL_K + STRIP_TURN + roll / rr;
+          for (const wx of KV_WHEELS) {
+            const ox = cx + wx * sk;
+            const oy = cy + KV_WHEEL_Y * sk;
             g!.save();
-            g!.translate(ax, ay);
-            g!.scale(kz, kz);
-            g!.translate(-c0x, -c1y);
-            g!.drawImage(cut!, rx, ry, rw, rh);
-            const rr = KV_WHEEL_R * sk;
-            // the wheels roll on, slowing to a stop as the camera closes in (the clip's truck is still)
-            const ang = KV_ANG[KV - 1] * WHEEL_K + STRIP_TURN + (vw * 6 * (T.road[0] - T.swapTruck[0]) * tZoom * (1 - Math.pow(1 - clamp(t / tZoom), 2))) / 2 / rr;
-            for (const wx of KV_WHEELS) {
-              const ox = cx + wx * sk;
-              const oy = cy + KV_WHEEL_Y * sk;
-              g!.save();
-              g!.beginPath();
-              g!.arc(ox, oy, rr, 0, Math.PI * 2);
-              g!.clip();
-              g!.translate(ox, oy);
-              g!.rotate(ang);
-              g!.drawImage(cut!, (wx - KV_WHEEL_R - KV_CUT.x0) * nk, (KV_WHEEL_Y - KV_WHEEL_R - KV_CUT.y0) * nk, 2 * KV_WHEEL_R * nk, 2 * KV_WHEEL_R * nk, -rr, -rr, 2 * rr, 2 * rr);
-              g!.restore();
-            }
+            g!.beginPath();
+            g!.arc(ox, oy, rr, 0, Math.PI * 2);
+            g!.clip();
+            g!.translate(ox, oy);
+            g!.rotate(ang);
+            g!.drawImage(cut!, (wx - KV_WHEEL_R - KV_CUT.x0) * nk, (KV_WHEEL_Y - KV_WHEEL_R - KV_CUT.y0) * nk, 2 * KV_WHEEL_R * nk, 2 * KV_WHEEL_R * nk, -rr, -rr, 2 * rr, 2 * rr);
             g!.restore();
           }
+          g!.restore();
         }
-
-        const u = ease(clamp((t - tC1) / (1 - tC1))); // the clip's road settling into ours
-        if (u > 0) {
-          // (c, under the clip's last frame) our road, its edges easing from the clip's band to ours
-          const [, Y1] = map(1);
-          const top = lerp(Y1 + TURN_BAND[TURN - 1][0] * s1, ey - (WR / 2) * z, u);
-          const bot = lerp(Y1 + (TURN_BAND[TURN - 1][1] + 1) * s1, ey + (WR / 2) * z, u);
-          g!.fillStyle = BG;
-          g!.fillRect(0, 0, vw, vh);
-          g!.fillStyle = ROAD;
-          g!.fillRect(0, top, vw, bot - top);
-        }
-        // (b) the clip, scrubbed; around it the page and road carry on in its own colours
-        const aFrame = aClip * (1 - ease(clamp(u / 0.35)));
-        if (aFrame > 0.002) {
-          const tc = clamp((t - tC0) / (tC1 - tC0));
-          const fF = tc * (TURN - 1);
-          const fi = Math.round(fF);
-          const fr = frame(turnF, fi, 0, TURN - 1);
-          const [X, Y, S] = map(easeIO(tc));
-          const [bt, bb] = TURN_BAND[fi];
-          if (fr) {
-            // page and road around the frame, never under it (so a part-faded frame shows no white under its road)
-            const W = 1920 * S;
-            const H = 1080 * S;
-            const ya = Y + bt * S;
-            const yb = bb >= 1078 ? vh : Y + (bb + 1) * S;
-            const slab = (y0: number, y1: number, c: string) => {
-              if (y1 <= y0) return;
-              g!.fillStyle = c;
-              const i0 = Math.max(y0, Y);
-              const i1 = Math.min(y1, Y + H);
-              if (y0 < Y) g!.fillRect(0, y0, vw, Math.min(y1, Y) - y0);
-              if (y1 > Y + H) g!.fillRect(0, Math.max(y0, Y + H), vw, y1 - Math.max(y0, Y + H));
-              if (i1 > i0) {
-                g!.fillRect(0, i0, Math.max(0, X), i1 - i0);
-                g!.fillRect(X + W, i0, Math.max(0, vw - X - W), i1 - i0);
-              }
-            };
-            g!.globalAlpha = aFrame;
-            slab(-2, ya, BG);
-            slab(ya, yb, TURN_ROAD);
-            slab(yb, vh + 2, BG);
-            g!.drawImage(fr, X, Y, W, H);
-            g!.globalAlpha = 1;
-          }
-        }
-
-        // (c) the clip's road band eases to ours, its truck hands over to the drawn one
-        if (u > 0) {
-          const [X1, Y1] = map(1);
-          const la = NO_LINES ? 0 : ease(clamp((u - 0.3) / 0.7));
-          if (la > 0.01) {
-            g!.fillStyle = `rgba(255,255,255,${(0.16 * la).toFixed(3)})`;
-            const per = 260 * z;
-            const x0 = ex + ((((-14000 % 260) + 260) % 260) - 260) * z;
-            const y = ey - 7 * z;
-            for (let x = x0 - Math.ceil(x0 / per + 1) * per; x < vw; x += per) g!.fillRect(x, y, 120 * z, 14 * z);
-          }
-          const tk = one['turn-truck'];
-          const aOld = 1 - ease(clamp((u - 0.25) / 0.6));
-          if (ready(tk) && aOld > 0.002) {
-            g!.globalAlpha = aOld;
-            g!.drawImage(tk!, X1 + TURN_CROP.x * s1, Y1 + TURN_CROP.y * s1, TURN_CROP.w * s1, TURN_CROP.h * s1);
-            g!.globalAlpha = 1;
-          }
-          const aTop = ease(clamp((u - 0.25) / 0.6));
-          if (aTop > 0.002) {
-            g!.save();
-            g!.globalAlpha = aTop;
-            g!.translate(ex, ey);
-            g!.scale(z, z);
-            drawTopTruck(roll / z);
-            g!.restore();
-          }
+        // the top view opening up from a sliver, at the same size
+        const aTop = tip;
+        if (aTop > 0.002) {
+          g!.save();
+          g!.globalAlpha = aTop;
+          g!.translate(mx, my);
+          g!.scale(zS, zS);
+          g!.translate(-midOff, 0);
+          drawTopTruck(roll / zS);
+          g!.restore();
         }
       } else if (p < T.rise[0]) {
         // 1-4. one scrubbed clip: the stacker loads the truck and the camera pulls back onto the band.
