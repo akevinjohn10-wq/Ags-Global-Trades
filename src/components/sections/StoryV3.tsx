@@ -624,6 +624,15 @@ function StoryFilm() {
       return null;
     };
 
+    /** The nearest loaded frame to i and its index (so what is drawn around it matches the frame actually shown). */
+    const frameAt = (arr: (HTMLImageElement | null)[], i: number, n: number): [HTMLImageElement | null, number] => {
+      for (let d = 0; d < n; d++) {
+        if (i - d >= 0 && ready(arr[i - d])) return [arr[i - d], i - d];
+        if (i + d < n && ready(arr[i + d])) return [arr[i + d], i + d];
+      }
+      return [null, i];
+    };
+
     // between two frames the next one is enlarged to exactly where the camera would be, so the pull-back moves
     // continuously however slowly you scroll; at the start of each step the previous frame (lined up with it)
     // fades out quickly, so there's no jump and no doubled image
@@ -932,9 +941,10 @@ function StoryFilm() {
         const aFrame = aClip * (1 - u);
         if (aFrame > 0.002) {
           const tc = clamp((t - tC0) / (tC1 - tC0));
-          const fF = tc * (TURN - 1);
-          const fi = Math.round(fF);
-          const fr = frame(turnF, fi, 0, TURN - 1);
+          const fWant = tc * (TURN - 1);
+          // while frames are still arriving the nearest loaded one stands in, placed and banded by its own index
+          const [fr, fi] = frameAt(turnF, Math.round(fWant), TURN);
+          const fF = fr && fi !== Math.round(fWant) ? fi : fWant;
           const [X0f, Y0f, S] = map(easeIO(tc), fF);
           const [bL, bLb, bR, bRb] = TURN_BAND[fi];
           if (fr) {
