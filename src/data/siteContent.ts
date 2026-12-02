@@ -343,6 +343,9 @@ export interface Catalogue {
 /** Product catalogues: five sample pages are public, the full PDF is sent on request. */
 export const catalogues: Catalogue[] = [
   { slug: 'sofas', title: 'Sofas & Lounge Chairs', category: 'Consumer Goods', pages: 42, summary: 'Folding, compressed and modular sofas, sofa beds and lounge chairs, shipped compressed and ready to use.', tags: ['Furniture', 'Compressed packing'] },
+  { slug: 'designer-sofas', title: 'Designer Sofas & Lounge', category: 'Consumer Goods', pages: 30, summary: 'Modular sofas, curved sectionals and designer lounge sets in fabric and leather, with sizes for every model.', tags: ['Furniture', 'Designer'] },
+  { slug: 'lounge-chairs', title: 'Designer Lounge Chairs', category: 'Consumer Goods', pages: 20, summary: 'Armchairs, swivel and accent chairs, rockers and recliners in fabric and leather, with sizes for every model.', tags: ['Furniture', 'Designer'] },
+  { slug: 'bedroom', title: 'Beds & Bedroom Furniture', category: 'Consumer Goods', pages: 28, summary: 'Upholstered beds, benches, bedside tables, desks, cabinets and mattresses, including roll-packed options.', tags: ['Furniture', 'Bedroom'] },
   { slug: 'oem-sofas', title: 'OEM / ODM Sofas', category: 'OEM & ODM Procurement', pages: 9, summary: 'Sofas made to your design, fabric and size, with full carton and container loading details.', tags: ['Furniture', 'Custom builds'] },
   { slug: 'beds', title: 'Adjustable Electric Beds', category: 'Consumer Goods', pages: 15, summary: 'Motorised adjustable bases and bed frames with remotes, massage and under-bed lighting options.', tags: ['Furniture', 'Electricals'] },
   { slug: 'bicycles', title: 'Mountain & City Bicycles', category: 'Consumer Goods', pages: 35, summary: 'Hardtail, full-suspension, city, kids and BMX bikes in steel, aluminium and magnesium frames.', tags: ['Bicycles', '20" to 27.5"'] },
