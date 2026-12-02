@@ -830,10 +830,10 @@ function StoryFilm() {
         const q1x = ex + (front - TOP_LEN) * z + (TURN_P1[0] - TURN_END.x0) * s1;
         const q1y = ey + (TURN_P1[1] - TURN_END.cy) * s1;
         // start mapping: the first frame's truck nearly the width of the screen, in the middle
-        // (phones: no zoom, the clip's own camera already brings the truck closer)
-        const s0 = Math.min((mobile ? Math.min(0.7 * vw, (KV_TRUCK.x1 - KV_TRUCK.x0) * sk) : 0.8 * vw) / TURN_L0, (0.55 * vh) / (TURN_F0.y1 - TURN_F0.y0));
-        const q0x = vw / 2;
-        const q0y = ey + (mobile ? 0 : 0.04 * vh);
+        // start mapping: no zoom — the first frame's truck lands exactly on the truck as it already stands
+        const s0 = ((KV_TRUCK.x1 - KV_TRUCK.x0) * sk) / TURN_L0;
+        const q0x = cx + KV_TRUCK.x0 * sk + (TURN_P0[0] - TURN_F0.x0) * s0;
+        const q0y = cy + KV_TRUCK.y1 * sk + (TURN_P0[1] - (TURN_F0.y1 + 1)) * s0;
         const trackAt = (f: number) => {
           const i0 = Math.max(0, Math.min(TURN - 1, Math.floor(f)));
           const i1 = Math.min(TURN - 1, i0 + 1);
@@ -852,14 +852,14 @@ function StoryFilm() {
           const s = lerp(qa[2], qb[2], e) / len;
           return [lerp(qa[0], qb[0], e) - px * s, lerp(qa[1], qb[1], e) - py * s, s] as const;
         };
-        const tZoom = 0.15; // closing in on the truck
-        const tC0 = 0.13; // the clip runs from here...
+        const tZoom = 0.001; // (no zoom: the clip takes over in place)
+        const tC0 = 0.0; // the clip runs from here...
         const tC1 = 0.88; // ...to here, then its road settles into ours
         g!.fillStyle = BG;
         g!.fillRect(0, 0, vw, vh);
 
         // (a) the side view grows into the clip's first frame: same box, same ground line
-        const aClip = ease(clamp((t - tC0) / 0.05));
+        const aClip = ease(clamp((t - tC0) / 0.03));
         if (aClip < 1) {
           const a = easeIO(clamp(t / tZoom));
           const [X0, Y0, S0] = map(0);
@@ -947,8 +947,8 @@ function StoryFilm() {
             const Y = Y0f + IN * S;
             // left of, right of, above and below the frame (these never overlap it); the band carries on at
             // the height it has at that edge of the frame
-            const yTop = (r: number) => Y0f + r * S;
-            const yBot = (r: number) => (r >= 1078 ? vh + 2 : Y0f + (r + 1) * S);
+            const yTop = (r: number) => Math.round(Y0f + r * S);
+            const yBot = (r: number) => (r >= 1078 ? vh + 2 : Math.round(Y0f + (r + 1) * S));
             const side = (x0: number, x1: number, t: number, bo: number) => {
               if (x1 <= x0) return;
               const a = yTop(t);
@@ -960,13 +960,18 @@ function StoryFilm() {
               g!.fillRect(x0, a, x1 - x0, b - a);
             };
             g!.globalAlpha = aFrame;
-            side(0, X + 1, bL, bLb);
-            side(X + W - 1, vw, bR, bRb);
+            // whole-pixel edges, so neighbouring fills never leave a part-covered column between them
+            const xl = Math.round(X + 1);
+            const xr = Math.round(X + W - 1);
+            const yt = Math.round(Y + 1);
+            const yb = Math.round(Y + H - 1);
+            side(0, xl, bL, bLb);
+            side(xr, vw, bR, bRb);
             g!.fillStyle = BG;
-            if (Y > 0) g!.fillRect(X + 1, -2, W - 2, Y + 3);
-            if (Y + H < vh) {
+            if (yt > 0) g!.fillRect(xl, -2, xr - xl, yt + 2);
+            if (yb < vh) {
               g!.fillStyle = Math.max(bLb, bRb) >= 1078 ? TURN_ROAD : BG;
-              g!.fillRect(X + 1, Y + H - 1, W - 2, vh - Y - H + 3);
+              g!.fillRect(xl, yb, xr - xl, vh - yb + 2);
             }
             {
               const nk = fr.naturalWidth / 1920;
