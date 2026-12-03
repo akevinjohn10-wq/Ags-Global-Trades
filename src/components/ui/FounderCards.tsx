@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
 import './FounderCards.css';
 
-/** The two metal business cards (gold for Aditya, platinum for Kevin). They float gently, tilt towards the
- *  pointer, catch a sweep of light, and flip over to the AGS logo on the back when clicked or tapped. */
+/** The two metal business cards (gold for Aditya, platinum for Kevin). They tilt towards the pointer, catch a sweep of light, and flip over to the AGS logo on the back when clicked or tapped. */
 const CARDS = [
   { key: 'aditya', name: 'Aditya Dey', role: 'Founder', delay: '0s' },
   { key: 'kevin', name: 'Kevin Johnson', role: 'Co-Founder', delay: '-2.4s' },

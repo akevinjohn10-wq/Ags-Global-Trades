@@ -13,21 +13,6 @@
   box-shadow: 0 0 0 3px rgba(62, 91, 176, 0.45);
 }
 
-/* a slow float, each card out of step with the other */
-.fc__float {
-  animation: fc-float 6s ease-in-out infinite;
-  animation-delay: var(--float-delay, 0s);
-}
-@keyframes fc-float {
-  0%,
-  100% {
-    transform: translateY(0) rotateZ(0deg);
-  }
-  50% {
-    transform: translateY(-7px) rotateZ(-0.4deg);
-  }
-}
-
 /* tilt towards the mouse */
 .fc__tilt {
   --rx: 0deg;
@@ -120,7 +105,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fc__float,
   .fc__shine::before {
     animation: none;
   }
