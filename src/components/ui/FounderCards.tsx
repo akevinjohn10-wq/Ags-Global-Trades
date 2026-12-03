@@ -1,127 +1,83 @@
-import { useState } from "react";
-import ReflectiveCard from "@/components/ui/ReflectiveCard";
-import "./FounderCards.css";
+import { useRef, useState } from 'react';
+import './FounderCards.css';
 
-/** The two business cards from the AGS company profile, as tilting metal cards; click or tap one to flip it
- *  over to the AGS logo on its back. */
+/** The two metal business cards (gold for Aditya, platinum for Kevin). They float gently, tilt towards the
+ *  pointer, catch a sweep of light, and flip over to the AGS logo on the back when clicked or tapped. */
 const CARDS = [
-  {
-    key: "aditya",
-    tone: "light" as const,
-    name: "Aditya Dey",
-    role: "Founder",
-    phone: "+91 90131 65871",
-    address: "RZC 57A Mahavir Enclave, New Delhi 110045",
-  },
-  {
-    key: "kevin",
-    tone: "navy" as const,
-    name: "Kevin Johnson",
-    role: "Co-Founder",
-    phone: "+91 81229 88208",
-    address: "ZION - 2 Nanganallur, Chennai - 600027",
-  },
+  { key: 'aditya', name: 'Aditya Dey', role: 'Founder', delay: '0s' },
+  { key: 'kevin', name: 'Kevin Johnson', role: 'Co-Founder', delay: '-2.4s' },
 ];
 
-export default function FounderCards() {
-  const [flipped, setFlipped] = useState<Record<string, boolean>>({});
-  const flip = (key: string) => setFlipped((f) => ({ ...f, [key]: !f[key] }));
+function FounderCard({ card }: { card: (typeof CARDS)[number] }) {
+  const [flipped, setFlipped] = useState(false);
+  const tiltRef = useRef<HTMLDivElement>(null);
+
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || !tiltRef.current) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    tiltRef.current.style.setProperty('--rx', `${(-y * 10).toFixed(2)}deg`);
+    tiltRef.current.style.setProperty('--ry', `${(x * 12).toFixed(2)}deg`);
+    tiltRef.current.style.setProperty('--gx', `${((x + 0.5) * 100).toFixed(1)}%`);
+    tiltRef.current.style.setProperty('--gy', `${((y + 0.5) * 100).toFixed(1)}%`);
+    tiltRef.current.classList.add('is-hover');
+  };
+  const onLeave = () => {
+    const t = tiltRef.current;
+    if (!t) return;
+    t.style.setProperty('--rx', '0deg');
+    t.style.setProperty('--ry', '0deg');
+    t.classList.remove('is-hover');
+  };
+  const flip = () => setFlipped((f) => !f);
+
   return (
-    <>
-      <ul className="mt-5 grid gap-4 sm:grid-cols-2">
-        {CARDS.map((c) => (
-          <li key={c.key}>
-            <div
-              role="button"
-              tabIndex={0}
-              aria-pressed={!!flipped[c.key]}
-              aria-label={`${c.name}'s card — ${flipped[c.key] ? "show the front" : "flip to the back"}`}
-              className={`founder-flip${flipped[c.key] ? " is-flipped" : ""}`}
-              onClick={() => flip(c.key)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  flip(c.key);
-                }
-              }}
-            >
-              <div className="founder-flip__inner">
-                <div className="founder-flip__face founder-flip__front">
-                  <ReflectiveCard
-                    className={`founder-card founder-card--${c.tone}`}
-                    theme={c.tone === "light" ? "light" : "dark"}
-                    tint={c.tone === "light" ? "#e9ecf3" : "#8FB0FF"}
-                    metalness={1}
-                    roughness={0.3}
-                    blurStrength={6}
-                    shine={c.tone === "light" ? 1.2 : 1}
-                    glare={0.5}
-                    tiltStrength={10}
-                    width={"100%" as unknown as number}
-                    height={"auto" as unknown as number}
-                    radius={18}
-                  >
-                    <img
-                      src={
-                        c.tone === "navy"
-                          ? "/images/cards/world-dots.webp"
-                          : "/images/cards/world-dots-navy.webp"
-                      }
-                      alt=""
-                      aria-hidden="true"
-                      className="founder-card__map"
-                    />
-                    <img
-                      src={
-                        c.tone === "light"
-                          ? "/images/cards/logo-navy.png"
-                          : "/images/cards/logo-white.png"
-                      }
-                      alt="AGS Global Trade"
-                      className="founder-card__logo"
-                    />
-                    <div className="founder-card__who">
-                      <p className="founder-card__name">{c.name}</p>
-                      <p className="founder-card__role">{c.role}</p>
-                    </div>
-                    <p className="founder-card__line">
-                      {c.phone} · info@agsglobaltrades.in
-                      <br />
-                      {c.address}
-                    </p>
-                  </ReflectiveCard>
-                </div>
-                <div
-                  className={`founder-flip__face founder-back founder-back--${c.tone}`}
-                  aria-hidden={!flipped[c.key]}
-                >
-                  <img
-                    src={
-                      c.tone === "navy"
-                        ? "/images/cards/world-dots.webp"
-                        : "/images/cards/world-dots-navy.webp"
-                    }
-                    alt=""
-                    aria-hidden="true"
-                    className="founder-back__map"
-                  />
-                  <img
-                    src={
-                      c.tone === "light"
-                        ? "/images/cards/logo-navy.png"
-                        : "/images/cards/logo-white.png"
-                    }
-                    alt="AGS Global Trade"
-                    className="founder-back__logo"
-                  />
-                  <p className="founder-back__url">agsglobaltrades.in</p>
-                </div>
-              </div>
+    <div
+      role="button"
+      tabIndex={0}
+      aria-pressed={flipped}
+      aria-label={`${card.name}, ${card.role} — ${flipped ? 'show the front of the card' : 'flip the card over'}`}
+      className={`fc${flipped ? ' is-flipped' : ''}`}
+      style={{ ['--float-delay' as string]: card.delay }}
+      onClick={flip}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          flip();
+        }
+      }}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+    >
+      <div className="fc__float">
+        <div ref={tiltRef} className="fc__tilt">
+          <div className="fc__inner">
+            <div className="fc__face fc__front">
+              <img src={`/images/cards/${card.key}-front.webp`} alt={`${card.name}, ${card.role}, AGS Global Trade`} draggable={false} />
+              <span className="fc__shine" aria-hidden="true" />
+              <span className="fc__glare" aria-hidden="true" />
             </div>
-          </li>
-        ))}
-      </ul>
-      <p className="founder-flip__hint">Tap a card to flip it</p>
-    </>
+            <div className="fc__face fc__back" aria-hidden={!flipped}>
+              <img src={`/images/cards/${card.key}-back.webp`} alt="AGS Global Trade — Let's trade together" draggable={false} />
+              <span className="fc__shine" aria-hidden="true" />
+              <span className="fc__glare" aria-hidden="true" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function FounderCards() {
+  return (
+    <ul className="mt-5 grid gap-5 sm:grid-cols-2">
+      {CARDS.map((c) => (
+        <li key={c.key}>
+          <FounderCard card={c} />
+        </li>
+      ))}
+    </ul>
   );
 }
