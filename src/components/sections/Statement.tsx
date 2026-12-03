@@ -74,6 +74,12 @@ export default function Statement() {
 
         </div>
 
+        {/* Leadership: right under Our values on phones (cards side by side), under the mission on desktop */}
+        <Reveal delay={150} className="border-t border-ink/10 pt-5 lg:col-span-7 lg:col-start-1 lg:row-start-2 lg:-mt-0">
+          <h3 className="font-display text-[22px] font-medium tracking-[-0.02em] text-ink sm:text-[26px]">Leadership</h3>
+          <FounderCards />
+        </Reveal>
+
         <div ref={ref} className="flex flex-col justify-end lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1">
           <Reveal>
             <p className="text-[18px] leading-[1.7] text-ink">
@@ -98,11 +104,6 @@ export default function Statement() {
           </ul>
         </div>
 
-        {/* Leadership: below all the text on phones (cards side by side), under the mission on desktop */}
-        <Reveal delay={150} className="border-t border-ink/10 pt-5 lg:col-span-7 lg:col-start-1 lg:row-start-2 lg:-mt-0">
-          <h3 className="font-display text-[22px] font-medium tracking-[-0.02em] text-ink sm:text-[26px]">Leadership</h3>
-          <FounderCards />
-        </Reveal>
       </div>
     </section>
   );
