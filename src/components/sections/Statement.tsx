@@ -46,11 +46,6 @@ export default function Statement() {
         <span className="about-lux__glow about-lux__glow--blue" />
         <span className="about-lux__glow about-lux__glow--plat" />
         <span className="about-lux__brush" />
-        <span className="about-lux__flare about-lux__flare--gold" />
-        <span className="about-lux__flare about-lux__flare--plat" />
-        <span className="about-lux__spark about-lux__spark--1" />
-        <span className="about-lux__spark about-lux__spark--2" />
-        <span className="about-lux__spark about-lux__spark--3" />
       </div>
       <div className="container-x relative z-[1] grid gap-10 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1">

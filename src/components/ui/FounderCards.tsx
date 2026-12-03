@@ -53,12 +53,12 @@ function FounderCard({ card }: { card: (typeof CARDS)[number] }) {
         <div ref={tiltRef} className="fc__tilt">
           <div className="fc__inner">
             <div className="fc__face fc__front">
-              <img src={`/images/cards/${card.key}-front.webp`} alt={`${card.name}, ${card.role}, AGS Global Trade`} draggable={false} />
+              <img src={`/images/cards/${card.key}-front-v2.webp`} alt={`${card.name}, ${card.role}, AGS Global Trade`} draggable={false} />
               <span className="fc__shine" aria-hidden="true" />
               <span className="fc__glare" aria-hidden="true" />
             </div>
             <div className="fc__face fc__back" aria-hidden={!flipped}>
-              <img src={`/images/cards/${card.key}-back.webp`} alt="AGS Global Trade — Let's trade together" draggable={false} />
+              <img src={`/images/cards/${card.key}-back-v2.webp`} alt="AGS Global Trade — Let's trade together" draggable={false} />
               <span className="fc__shine" aria-hidden="true" />
               <span className="fc__glare" aria-hidden="true" />
             </div>
