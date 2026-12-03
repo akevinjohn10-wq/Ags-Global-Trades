@@ -4,6 +4,7 @@ import FounderCards from '@/components/ui/FounderCards';
 import ScrubText from '@/components/ui/ScrubText';
 import { useInView } from '@/hooks/useInView';
 import { productCategories, services } from '@/data/siteContent';
+import './Statement.css';
 
 const FACTS = [
   { value: productCategories.length, suffix: '', label: 'Product categories we source' },
@@ -37,8 +38,22 @@ export default function Statement() {
   const { ref, isInView } = useInView<HTMLDivElement>(0.3);
 
   return (
-    <section id="about" className="relative isolate z-[5] scroll-mt-24 bg-paper pb-20 pt-10 sm:pb-28 lg:pb-36">
-      <div className="container-x grid gap-10 lg:grid-cols-12 lg:gap-10">
+    <section id="about" className="about-lux relative isolate z-[5] scroll-mt-24 bg-paper pb-20 pt-10 sm:pb-28 lg:pb-36">
+      {/* gold and platinum light across the section, to match the metal cards */}
+      <div className="about-lux__bg" aria-hidden="true">
+        <span className="about-lux__glow about-lux__glow--gold" />
+        <span className="about-lux__glow about-lux__glow--gold2" />
+        <span className="about-lux__glow about-lux__glow--plat" />
+        <span className="about-lux__glow about-lux__glow--plat2" />
+        <span className="about-lux__flare about-lux__flare--gold" />
+        <span className="about-lux__flare about-lux__flare--plat" />
+        <span className="about-lux__spark about-lux__spark--1" />
+        <span className="about-lux__spark about-lux__spark--2" />
+        <span className="about-lux__spark about-lux__spark--3" />
+        <span className="about-lux__spark about-lux__spark--4" />
+        <span className="about-lux__spark about-lux__spark--5" />
+      </div>
+      <div className="container-x relative z-[1] grid gap-10 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-7">
           <Reveal>
             <p className="eyebrow">About AGS Trade</p>

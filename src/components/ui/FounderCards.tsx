@@ -71,22 +71,12 @@ function FounderCard({ card }: { card: (typeof CARDS)[number] }) {
 
 export default function FounderCards() {
   return (
-    <div className="fc-stage mt-5">
-      {/* gold and platinum light behind the cards */}
-      <span className="fc-stage__glow fc-stage__glow--gold" aria-hidden="true" />
-      <span className="fc-stage__glow fc-stage__glow--plat" aria-hidden="true" />
-      <span className="fc-stage__flare fc-stage__flare--gold" aria-hidden="true" />
-      <span className="fc-stage__flare fc-stage__flare--plat" aria-hidden="true" />
-      <span className="fc-stage__spark fc-stage__spark--1" aria-hidden="true" />
-      <span className="fc-stage__spark fc-stage__spark--2" aria-hidden="true" />
-      <span className="fc-stage__spark fc-stage__spark--3" aria-hidden="true" />
-      <ul className="relative grid gap-5 sm:grid-cols-2">
-        {CARDS.map((c) => (
-          <li key={c.key}>
-            <FounderCard card={c} />
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="mt-5 grid gap-5 sm:grid-cols-2">
+      {CARDS.map((c) => (
+        <li key={c.key}>
+          <FounderCard card={c} />
+        </li>
+      ))}
+    </ul>
   );
 }
