@@ -41,17 +41,16 @@ export default function Statement() {
     <section id="about" className="about-lux relative isolate z-[5] scroll-mt-24 bg-paper pb-20 pt-10 sm:pb-28 lg:pb-36">
       {/* gold and platinum light across the section, to match the metal cards */}
       <div className="about-lux__bg" aria-hidden="true">
+        <span className="about-lux__sheen" />
         <span className="about-lux__glow about-lux__glow--gold" />
-        <span className="about-lux__glow about-lux__glow--gold2" />
+        <span className="about-lux__glow about-lux__glow--blue" />
         <span className="about-lux__glow about-lux__glow--plat" />
-        <span className="about-lux__glow about-lux__glow--plat2" />
+        <span className="about-lux__brush" />
         <span className="about-lux__flare about-lux__flare--gold" />
         <span className="about-lux__flare about-lux__flare--plat" />
         <span className="about-lux__spark about-lux__spark--1" />
         <span className="about-lux__spark about-lux__spark--2" />
         <span className="about-lux__spark about-lux__spark--3" />
-        <span className="about-lux__spark about-lux__spark--4" />
-        <span className="about-lux__spark about-lux__spark--5" />
       </div>
       <div className="container-x relative z-[1] grid gap-10 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1">
