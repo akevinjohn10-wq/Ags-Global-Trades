@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import ChromaGrid from '@/components/ui/ChromaGrid';
 
@@ -39,6 +39,23 @@ export default function Gallery() {
   const [fading, setFading] = useState(false);
   const cat = CATEGORIES[index];
   const next = CATEGORIES[(index + 1) % CATEGORIES.length];
+  // swipe left/right on the photos to change category (phones)
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touch.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const s = touch.current;
+    touch.current = null;
+    if (!s) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - s.x;
+    const dy = t.clientY - s.y;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      go((index + (dx < 0 ? 1 : CATEGORIES.length - 1)) % CATEGORIES.length);
+    }
+  };
   const go = (to: number) => {
     if (to === index) return;
     setFading(true);
@@ -58,7 +75,7 @@ export default function Gallery() {
             </h2>
             <p className="font-apple-text mx-auto mt-4 max-w-xl text-[16px] leading-relaxed text-muted sm:text-[19px]">{cat.intro}</p>
           </div>
-          <div className="mt-10 sm:mt-14">
+          <div className="mt-10 sm:mt-14" style={{ touchAction: 'pan-y' }} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
             <ChromaGrid
               key={cat.id}
               items={cat.items.map((it, i) => ({ ...it, alt: it.title, accent: ACCENTS[i % ACCENTS.length] }))}

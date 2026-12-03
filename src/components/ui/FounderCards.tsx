@@ -71,7 +71,7 @@ function FounderCard({ card }: { card: (typeof CARDS)[number] }) {
 
 export default function FounderCards() {
   return (
-    <ul className="mt-5 grid gap-5 sm:grid-cols-2">
+    <ul className="mt-4 grid grid-cols-2 gap-3 sm:mt-5 sm:gap-5">
       {CARDS.map((c) => (
         <li key={c.key}>
           <FounderCard card={c} />

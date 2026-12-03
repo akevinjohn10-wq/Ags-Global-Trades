@@ -54,7 +54,7 @@ export default function Statement() {
         <span className="about-lux__spark about-lux__spark--5" />
       </div>
       <div className="container-x relative z-[1] grid gap-10 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1">
           <Reveal>
             <p className="eyebrow">About AGS Trade</p>
           </Reveal>
@@ -78,14 +78,9 @@ export default function Statement() {
             </Reveal>
           </div>
 
-          {/* Leadership */}
-          <Reveal delay={150} className="mt-10 border-t border-ink/10 pt-5">
-            <h3 className="font-display text-[22px] font-medium tracking-[-0.02em] text-ink sm:text-[26px]">Leadership</h3>
-            <FounderCards />
-          </Reveal>
         </div>
 
-        <div ref={ref} className="flex flex-col justify-end lg:col-span-4 lg:col-start-9">
+        <div ref={ref} className="flex flex-col justify-end lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1">
           <Reveal>
             <p className="text-[18px] leading-[1.7] text-ink">
               AGS Trade is a sourcing and supply company based in New Delhi. You tell us what you need and how many; we find
@@ -108,6 +103,12 @@ export default function Statement() {
             ))}
           </ul>
         </div>
+
+        {/* Leadership: below all the text on phones (cards side by side), under the mission on desktop */}
+        <Reveal delay={150} className="border-t border-ink/10 pt-5 lg:col-span-7 lg:col-start-1 lg:row-start-2 lg:-mt-0">
+          <h3 className="font-display text-[22px] font-medium tracking-[-0.02em] text-ink sm:text-[26px]">Leadership</h3>
+          <FounderCards />
+        </Reveal>
       </div>
     </section>
   );
