@@ -1,8 +1,12 @@
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Smooth page scrolling (Lenis), in the spirit of the ClearPath template but a touch silkier:
+ * Smooth page scrolling (Lenis driven by GSAP's ticker, synced with ScrollTrigger), in the spirit of the ClearPath template but a touch silkier:
  * a low lerp for a long, liquid glide on wheel and touch alike. Stops itself while something sets overflow:hidden on <html> (menu, modals).
  */
 let lenis: Lenis | null = null;
@@ -35,6 +39,8 @@ function touchMomentum(e: TouchEvent): boolean {
   return false; // we handled the release
 }
 
+const tick = (time: number) => lenis?.raf(time * 1000);
+
 export function initSmoothScroll() {
   if (lenis || typeof window === 'undefined') return lenis;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
@@ -49,15 +55,22 @@ export function initSmoothScroll() {
     syncTouchLerp: 0.075,
     touchInertiaExponent: 1.5,
     virtualScroll: ({ event }) => (event.type.startsWith('touch') ? touchMomentum(event as TouchEvent) : true),
-    autoRaf: true,
+    // GSAP's ticker drives Lenis, so the page, ScrollTrigger and every scroll-linked piece move in the
+    // very same frame (no double requestAnimationFrame loops fighting each other)
+    autoRaf: false,
     autoToggle: true,
     anchors: true,
     allowNestedScroll: true,
   });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(tick);
+  // never "catch up" after a slow frame with a jump: keep the glide continuous
+  gsap.ticker.lagSmoothing(0);
   return lenis;
 }
 
 export function destroySmoothScroll() {
+  gsap.ticker.remove(tick);
   lenis?.destroy();
   lenis = null;
 }

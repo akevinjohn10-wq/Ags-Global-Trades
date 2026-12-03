@@ -1,3 +1,4 @@
+import { isLite } from '@/lib/perf';
 // @ts-nocheck
 /**
  * Interactive night-Earth globe (WebGL2). Ported from the standalone preview.
@@ -313,7 +314,7 @@ const S = {
 const SUN0 = norm([-0.18, 0.60, -0.78]);
 const SUN1 = norm([-0.45, 0.80, -0.10]);
 
-let quality = 1, slow = 0, fast = 0, dive = 0, diveTarget = 0, introSpin = 0;
+let quality = isLite() ? 0.7 : 1, slow = 0, fast = 0, dive = 0, diveTarget = 0, introSpin = 0;
 const SPIN = 0.11;   // radians per second
 let W = 0, H = 0, DPR = 1, center = [0, 0], scale = 1, mobile = false;
 function resize() {

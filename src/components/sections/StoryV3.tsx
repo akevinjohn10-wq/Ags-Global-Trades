@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { isLite } from '@/lib/perf';
 import { BadgeCheck, Handshake, Receipt, Truck } from 'lucide-react';
 import { services } from '@/data/siteContent';
 import { onScrollFrame } from '@/lib/smoothScroll';
@@ -638,7 +639,7 @@ function StoryFilm() {
       vh = canvas.parentElement?.clientHeight || window.innerHeight;
       mobile = vw < 768;
       // render a little under the screen's full sharpness: far less to draw each frame, barely visible
-      dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.25);
+      dpr = Math.min(window.devicePixelRatio || 1, isLite() ? 1 : 1.25);
       // only reallocate a canvas when its size really changes (phone toolbars fire resize while scrolling)
       const fit = (cv: HTMLCanvasElement, k: number) => {
         const w = Math.round(vw * k);
@@ -661,11 +662,11 @@ function StoryFilm() {
       section!.style.setProperty('--u', `${u.toFixed(4)}px`);
       stripW = 0; // measured again the next time the strip is on screen (it can't be measured while hidden)
       if (sea) {
-        gdpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.35 : 1) * seaRes;
+        gdpr = Math.min(window.devicePixelRatio || 1, isLite() ? 1 : mobile ? 1.35 : 1) * seaRes;
         fit(sea.canvas, gdpr);
       }
       if (skyCv) {
-        sdpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1);
+        sdpr = Math.min(window.devicePixelRatio || 1, isLite() ? 1 : mobile ? 1.25 : 1);
         fit(skyCv, sdpr);
       }
       update();

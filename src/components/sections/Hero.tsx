@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { isLite } from '@/lib/perf';
 import { RotateCcw, X } from 'lucide-react';
 import SpecularButton from '@/components/ui/SpecularButton';
 import { transitionTo } from '@/components/layout/PageTransition';
@@ -53,6 +54,7 @@ export default function Hero() {
   };
   // Whole world on wide screens; cropped around New Delhi on narrow ones
   const [wide] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1024);
+  const [lite] = useState(() => isLite()); // laptops without a graphics card, budget phones
   const [reduce] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   useEffect(
@@ -243,7 +245,7 @@ export default function Hero() {
           {entered && (
             <Particles
               particleColors={['#FFFFFF', '#A9BCFF', '#7F9BEA']}
-              particleCount={wide ? 220 : 110}
+              particleCount={lite ? (wide ? 110 : 60) : wide ? 220 : 110}
               particleSpread={10}
               speed={0.1}
               particleBaseSize={90}
@@ -253,7 +255,7 @@ export default function Hero() {
               moveParticlesOnHover={wide}
               hoverEffect="parallax"
               clickBurst={false}
-              pixelRatio={wide ? 1.25 : 1}
+              pixelRatio={lite ? 0.9 : wide ? 1.25 : 1}
             />
           )}
         </div>
@@ -279,7 +281,7 @@ export default function Hero() {
               dust={0.25}
               followMouse={wide}
               mouseInfluence={0.4}
-              maxDevicePixelRatio={0.6} /* soft rays: a third of the pixels, looks the same */
+              maxDevicePixelRatio={lite ? 0.4 : 0.6} /* soft rays: a third of the pixels, looks the same */
             />
           )}
         </div>

@@ -112,3 +112,16 @@
     transition-duration: 0.01s;
   }
 }
+
+/* lite devices: a plain shadow instead of a drop-shadow filter (repainted on every tilt) */
+.perf-lite .fc__face {
+  filter: none;
+}
+.perf-lite .fc__inner {
+  border-radius: 5.2% / 8.9%;
+  box-shadow: 0 16px 28px -14px rgba(20, 24, 40, 0.35);
+}
+.perf-lite .fc.is-flipped .fc__inner,
+.perf-lite .fc__inner {
+  will-change: transform;
+}
