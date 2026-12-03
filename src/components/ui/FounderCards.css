@@ -76,3 +76,103 @@
   font-size: clamp(11px, 1vw, 13.5px);
   line-height: 1.55;
 }
+
+/* ---- flip: click/tap a card to turn it over to the AGS logo on its back ---- */
+.founder-flip {
+  position: relative;
+  perspective: 1400px;
+  cursor: pointer;
+  border-radius: 18px;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.founder-flip:focus-visible {
+  box-shadow: 0 0 0 3px rgba(62, 91, 176, 0.45);
+}
+.founder-flip__inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.founder-flip.is-flipped .founder-flip__inner {
+  transform: rotateY(180deg);
+}
+.founder-flip__face {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.founder-flip__front {
+  position: relative;
+}
+.founder-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 22px 44px -22px rgba(24, 24, 27, 0.3), 0 6px 16px -10px rgba(24, 24, 27, 0.16);
+}
+.founder-back--light {
+  background: linear-gradient(135deg, #f1f2f5 0%, #c9ccd4 55%, #e4e6ea 100%);
+}
+.founder-back--navy {
+  /* a touch lighter than the front's base, which the metal sheen lifts */
+  background: radial-gradient(120% 140% at 85% 0%, #4565bd 0%, #2a479a 45%, #1a2f72 100%);
+  box-shadow: 0 22px 44px -20px rgba(10, 22, 64, 0.6), 0 6px 16px -8px rgba(10, 22, 64, 0.4);
+}
+/* the same soft sheen as the front */
+.founder-back::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.28) 48%, rgba(255, 255, 255, 0) 62%);
+  pointer-events: none;
+}
+.founder-back--navy::after {
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0) 62%);
+}
+.founder-back__map {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 110%;
+  transform: translate(-50%, -50%);
+  opacity: 0.22;
+  pointer-events: none;
+}
+.founder-back__logo {
+  position: relative;
+  width: 46%;
+  max-width: 230px;
+  height: auto;
+}
+.founder-back__url {
+  position: absolute;
+  bottom: clamp(14px, 7%, 22px);
+  margin: 0;
+  font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #3e5bb0;
+}
+.founder-back--navy .founder-back__url {
+  color: #a9bcff;
+}
+.founder-flip__hint {
+  margin: 10px 0 0;
+  font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(47, 59, 92, 0.55);
+}
+@media (prefers-reduced-motion: reduce) {
+  .founder-flip__inner {
+    transition-duration: 0.01s;
+  }
+}
