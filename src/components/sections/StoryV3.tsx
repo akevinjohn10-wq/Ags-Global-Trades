@@ -557,7 +557,7 @@ function StoryFilm() {
     type Group = { arr: (HTMLImageElement | null)[]; n: number; path: (i: number) => string; r: readonly [number, number]; on: boolean; timers: number[]; keep0?: boolean; delay: number };
     const groups: Group[] = [
       { arr: kvF, n: KV, path: (i) => `kv${dir()}/${pad(i)}.webp`, r: [0, T.rise[0]], on: false, timers: [], keep0: true, delay: 0 },
-      { arr: turnF, n: TURN, path: (i) => `turn${dir()}/${pad(i)}.webp`, r: [T.swapTruck[0], T.road[0]], on: false, timers: [], delay: 0 },
+      { arr: turnF, n: TURN, path: (i) => `turn${dir()}/${pad(i)}.webp`, r: [T.swapTruck[0], T.road[0]], on: false, timers: [], delay: 900 },
       { arr: ship, n: SHIP, path: (i) => `ship7${dir()}/${pad(i)}.webp`, r: [T.hand[0], 1], on: false, timers: [], delay: 300 },
     ];
     const coarseToFine = (n: number) => {
@@ -589,7 +589,7 @@ function StoryFilm() {
     const manageFrames = () => {
       if (!loading) return;
       for (const gr of groups) {
-        const lead = gr.arr === turnF ? 0.3 : 0.1;
+        const lead = gr.arr === turnF ? 1 : 0.1; // the turn's frames load with the film, long before the turn
         const tail = gr.arr === turnF ? 0.2 : 0.04;
         const want = gr.r[1] >= p - tail && gr.r[0] <= p + lead;
         if (want && !gr.on) loadGroup(gr);
@@ -863,7 +863,7 @@ function StoryFilm() {
         const tcW = clamp((t - tC0) / (tC1 - tC0));
         const wantI = Math.round(tcW * (TURN - 1));
         const nearI = frameAt(turnF, wantI, TURN)[1];
-        const missing = !ready(turnF[nearI]) || Math.abs(nearI - wantI) > 4;
+        const missing = !ready(turnF[nearI]) || Math.abs(nearI - wantI) > 12;
         const aClip = missing && tcW < 0.5 ? 0 : ease(clamp((t - tC0) / 0.03));
         if (aClip < 1) {
           const a = easeIO(clamp(t / tZoom));
