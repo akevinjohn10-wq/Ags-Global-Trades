@@ -1841,7 +1841,9 @@ function StoryFilm() {
         if (mobile) {
           // phones: a clean 2D flip of the cut-out trucks (no clip, so no white box around the truck):
           // the side view folds flat, the top view unfolds, while the ground band opens into the road
-          const e = easeIO(t);
+          // the road opens over the first third; the flip itself is quick, inside that
+          const e = easeIO(clamp(t / 0.34));
+          const fl = clamp((t - 0.08) / 0.16); // 0..1 across the flip
           const edge = cy + KV_EDGE * ch;
           const top = lerp(edge, ey - (WR / 2) * z, e);
           const bot = lerp(vh + 2, ey + (WR / 2) * z, e);
@@ -1849,14 +1851,13 @@ function StoryFilm() {
           g!.fillRect(0, 0, vw, vh);
           g!.fillStyle = ROAD;
           g!.fillRect(0, top, vw, bot - top);
-          const la = NO_LINES ? 0 : ease(clamp((t - 0.55) / 0.4));
+          const la = NO_LINES ? 0 : ease(clamp((t - 0.22) / 0.2));
           if (la > 0.01) {
             g!.fillStyle = `rgba(255,255,255,${(0.16 * la).toFixed(3)})`;
             const per = 260 * z;
             const x0 = ex + ((((-14000 % 260) + 260) % 260) - 260) * z;
             const y = ey - 7 * z;
-            for (let x = x0 - Math.ceil(x0 / per + 1) * per; x < vw; x += per)
-              g!.fillRect(x, y, 120 * z, 14 * z);
+            for (let x = x0 - Math.ceil(x0 / per + 1) * per; x < vw; x += per) g!.fillRect(x, y, 120 * z, 14 * z);
           }
           const sideFront = cx + KV_TRUCK.x1 * sk;
           const sideMid = cy + ((KV_TRUCK.y0 + KV_TRUCK.y1) / 2) * sk;
@@ -1865,25 +1866,21 @@ function StoryFilm() {
           const k = lerp(1, kEnd, e);
           const fx = lerp(sideFront, ex + front * z, e);
           const fy = lerp(sideMid, ey, e);
-          if (t < 0.5) {
-            const f1 = Math.max(0.001, 1 - ease(t / 0.5));
-            const cut = one["kv-truck"];
+          // fold to a sliver (never to nothing), swap, unfold: a quick card turn
+          const MIN = 0.12;
+          if (fl < 0.5) {
+            const f1 = lerp(1, MIN, easeIO(fl / 0.5));
+            const cut = one['kv-truck'];
             if (ready(cut)) {
               g!.save();
               g!.translate(fx, fy);
               g!.scale(k, k * f1);
               g!.translate(-sideFront, -sideMid);
-              g!.drawImage(
-                cut!,
-                cx + KV_CUT.x0 * sk,
-                cy + KV_CUT.y0 * sk,
-                (KV_CUT.x1 - KV_CUT.x0) * sk,
-                (KV_CUT.y1 - KV_CUT.y0) * sk,
-              );
+              g!.drawImage(cut!, cx + KV_CUT.x0 * sk, cy + KV_CUT.y0 * sk, (KV_CUT.x1 - KV_CUT.x0) * sk, (KV_CUT.y1 - KV_CUT.y0) * sk);
               g!.restore();
             }
           } else {
-            const f2 = Math.max(0.001, ease((t - 0.5) / 0.5));
+            const f2 = lerp(MIN, 1, easeIO((fl - 0.5) / 0.5));
             const zz = (k * Ls) / TOP_LEN;
             g!.save();
             g!.translate(fx - front * zz, fy);
