@@ -589,7 +589,9 @@ function StoryFilm() {
     const manageFrames = () => {
       if (!loading) return;
       for (const gr of groups) {
-        const want = gr.r[1] >= p - 0.04 && gr.r[0] <= p + 0.1;
+        const lead = gr.arr === turnF ? 0.3 : 0.1;
+        const tail = gr.arr === turnF ? 0.2 : 0.04;
+        const want = gr.r[1] >= p - tail && gr.r[0] <= p + lead;
         if (want && !gr.on) loadGroup(gr);
         else if (!want && gr.on) dropGroup(gr);
       }
@@ -856,7 +858,13 @@ function StoryFilm() {
         g!.fillRect(0, 0, vw, vh);
 
         // (a) the side view grows into the clip's first frame: same box, same ground line
-        const aClip = ease(clamp((t - tC0) / 0.03));
+        // while the turn's frames are still arriving (a slow phone connection), never show a frame from far
+        // along the turn: hold the standing truck in the first half, the top-view truck on the road in the second
+        const tcW = clamp((t - tC0) / (tC1 - tC0));
+        const wantI = Math.round(tcW * (TURN - 1));
+        const nearI = frameAt(turnF, wantI, TURN)[1];
+        const missing = !ready(turnF[nearI]) || Math.abs(nearI - wantI) > 4;
+        const aClip = missing && tcW < 0.5 ? 0 : ease(clamp((t - tC0) / 0.03));
         if (aClip < 1) {
           const a = easeIO(clamp(t / tZoom));
           const [X0, Y0, S0] = map(0);
@@ -900,7 +908,7 @@ function StoryFilm() {
           }
         }
 
-        const u = ease(clamp((t - tC1) / (1 - tC1))); // the clip's road settling into ours
+        const u = missing && tcW >= 0.5 ? 1 : ease(clamp((t - tC1) / (1 - tC1))); // the clip's road settling into ours
         if (u > 0) {
           // (c, under the clip's last frame) our road, its edges easing from the clip's band to ours
           const [, Y1] = map(1);
@@ -926,7 +934,7 @@ function StoryFilm() {
           g!.restore();
         }
         // (b) the clip, scrubbed; around it the page and road carry on in its own colours
-        const aFrame = aClip * (1 - u);
+        const aFrame = missing ? 0 : aClip * (1 - u);
         if (aFrame > 0.002) {
           const tc = clamp((t - tC0) / (tC1 - tC0));
           const fWant = tc * (TURN - 1);
