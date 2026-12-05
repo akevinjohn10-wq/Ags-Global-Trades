@@ -32,8 +32,8 @@ function touchMomentum(e: TouchEvent): boolean {
   const b = recent[recent.length - 1];
   const v = (a.y - b.y) / Math.max(8, b.t - a.t); // px per ms, + = scrolling down
   if (Math.abs(v) < 0.12) return true;
-  const dist = Math.sign(v) * Math.min(Math.abs(v) * 380, window.innerHeight * 5);
-  const duration = Math.min(2.4, 0.9 + Math.abs(v) * 0.45);
+  const dist = Math.sign(v) * Math.min(Math.abs(v) * 420, window.innerHeight * 5);
+  const duration = Math.min(2.6, 1.0 + Math.abs(v) * 0.5);
   lenis.scrollTo(lenis.targetScroll + dist, { duration, easing: (k: number) => 1 - Math.pow(1 - k, 3.4) });
   (lenis as unknown as { isTouching: boolean }).isTouching = false;
   return false; // we handled the release
@@ -45,14 +45,14 @@ export function initSmoothScroll() {
   if (lenis || typeof window === 'undefined') return lenis;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
   lenis = new Lenis({
-    lerp: 0.07,
+    lerp: 0.058, // a longer, more liquid glide
     smoothWheel: true,
     wheelMultiplier: 1,
     touchMultiplier: 1,
     // Touch scrolling runs through Lenis too, so scroll-driven pieces (the flying logo, the films)
     // move in the same frame as the page on iPhone instead of trailing the native scroll.
     syncTouch: true,
-    syncTouchLerp: 0.075,
+    syncTouchLerp: 0.065,
     touchInertiaExponent: 1.5,
     virtualScroll: ({ event }) => (event.type.startsWith('touch') ? touchMomentum(event as TouchEvent) : true),
     // GSAP's ticker drives Lenis, so the page, ScrollTrigger and every scroll-linked piece move in the
