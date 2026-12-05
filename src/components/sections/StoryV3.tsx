@@ -179,6 +179,8 @@ const TURN_TRACK: number[][] = [[957.1,551.1,1060.2],[957.2,551.2,1060.4],[957.3
 // road beside the frame carries the very same dashes
 const TURN_DASH: number[][] = [[664.0,1.33,0.0],[664.0,1.33,0.0],[663.9,1.34,0.0],[662.9,1.34,0.0],[662.7,1.35,0.0],[661.6,1.36,0.0],[661.4,1.37,0.0],[660.2,1.39,0.0],[659.0,1.4,0.0],[657.8,1.42,0.0],[656.5,1.44,0.0],[655.2,1.46,0.0],[652.9,1.48,0.0],[651.6,1.51,0.0],[649.3,1.54,0.0],[646.9,1.57,0.0],[645.6,1.6,0.0],[643.2,1.63,0.0],[640.9,1.67,0.0],[638.5,1.7,0.0],[635.3,1.74,0.0],[633.0,1.78,0.0],[630.7,1.82,0.0],[627.4,1.86,0.0],[625.1,1.91,0.0],[621.9,1.95,0.005],[618.7,2.0,0.021],[616.5,2.05,0.037],[613.4,2.1,0.053],[610.2,2.15,0.07],[607.0,2.2,0.088],[604.0,2.25,0.105],[600.1,2.31,0.124],[596.9,2.37,0.142],[593.9,2.42,0.161],[590.0,2.48,0.181],[587.2,2.54,0.201],[583.4,2.6,0.221],[580.6,2.66,0.241],[576.8,2.73,0.262],[573.2,2.79,0.283],[570.3,2.86,0.305],[566.8,2.92,0.327],[563.3,2.99,0.349],[560.2,3.06,0.371],[556.7,3.13,0.394],[553.5,3.2,0.417],[550.1,3.27,0.44],[547.1,3.34,0.464],[544.1,3.41,0.488],[540.1,3.48,0.512],[537.4,3.55,0.536],[534.2,3.63,0.56],[531.6,3.7,0.585],[528.3,3.78,0.61],[525.8,3.85,0.635],[522.3,3.93,0.66],[520.0,4.0,0.685],[517.7,4.08,0.711],[514.6,4.16,0.736],[512.5,4.24,0.762],[510.0,4.31,0.788],[507.9,4.39,0.814],[505.5,4.47,0.84],[503.2,4.55,0.866],[501.4,4.63,0.892],[498.9,4.71,0.918],[497.4,4.79,0.944],[495.5,4.87,0.971],[494.0,4.95,0.997],[492.8,5.03,1.0],[491.0,5.11,1.0],[490.0,5.19,1.0],[488.6,5.27,1.0],[487.1,5.35,1.0],[486.1,5.42,1.0],[485.3,5.5,1.0],[484.6,5.58,1.0],[484.1,5.66,1.0],[482.8,5.74,1.0],[482.8,5.82,1.0],[482.5,5.9,1.0],[482.1,5.98,1.0],[481.3,6.05,1.0],[482.0,6.13,1.0],[481.8,6.21,1.0],[482.0,6.28,1.0],[482.6,6.36,1.0],[482.3,6.44,1.0],[482.7,6.51,1.0],[483.2,6.59,1.0],[484.5,6.66,1.0],[484.1,6.73,1.0],[485.1,6.8,1.0],[486.6,6.88,1.0],[487.1,6.95,1.0],[486.9,7.02,1.0],[488.6,7.09,1.0],[489.9,7.16,1.0],[491.0,7.22,1.0],[493.0,7.29,1.0],[494.2,7.36,1.0],[494.5,7.42,1.0],[496.9,7.49,1.0],[498.3,7.55,1.0],[499.6,7.61,1.0],[500.9,7.67,1.0],[502.4,7.73,1.0],[503.9,7.79,1.0],[505.2,7.85,1.0],[506.7,7.9,1.0],[508.2,7.96,1.0],[509.7,8.01,1.0],[511.2,8.06,1.0],[512.7,8.12,1.0],[514.2,8.17,1.0],[515.7,8.21,1.0],[517.2,8.26,1.0],[519.2,8.31,1.0],[520.6,8.35,1.0],[524.4,8.39,1.0],[525.3,8.43,1.0],[526.7,8.47,1.0],[528.1,8.51,1.0],[528.5,8.55,1.0],[529.7,8.58,1.0],[530.9,8.61,1.0],[532.1,8.65,1.0],[532.7,8.67,1.0],[533.8,8.7,1.0],[534.8,8.73,1.0],[535.8,8.75,1.0],[536.1,8.77,1.0],[536.9,8.79,1.0],[537.7,8.81,1.0],[538.3,8.83,1.0],[538.9,8.84,1.0],[539.4,8.85,1.0],[539.8,8.86,1.0],[540.1,8.87,1.0],[540.3,8.88,1.0],[540.5,8.88,1.0],[540.5,8.88,1.0]];
 const TURN_DASH_X = { x0: 945.33, per: 164.926, w: 76.12 };
+// truck-top-clip.webp: the last turn frame's truck (1074 px long, middle 105.5 px below its top), with a 12 px margin
+const TOP_CLIP = { len: 1074, cy: 105.5, pad: 12 };
 const TURN_P0 = [957.0, 551.0]; // the truck's middle in the first frame
 const TURN_P1 = [960.0, 540.5]; // and in the last
 const TURN_L0 = 1060; // the truck's length in the first frame
@@ -597,6 +599,7 @@ function StoryFilm() {
       loading = true;
       one['truck-top-cab'] = img(V('truck-top-cab.webp'));
       one['kv-truck'] = img(V('kv-truck.webp'));
+      one['truck-top-clip'] = img(V('truck-top-clip.webp'));
       one['truck-top-box'] = img(V('truck-top-box-s.webp')); // silver, like the clip's container
       kvF[0] = img(V(`kv${dir()}/000.webp`)); // the first frame first, so the scene never opens empty
       // the band below the clip is filled in the clip's own (decoded) black, so no seam shows on phones
@@ -714,32 +717,13 @@ function StoryFilm() {
     }
     /** The clip's truck seen from above (stage units, centred, facing east): a long silver 40ft box on a black
      *  cab, tyres peeking out at the sides with their tread rolling by `roll` (distance driven). */
-    function drawTopTruck(roll: number) {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    function drawTopTruck(_roll: number) {
+      // the turn clip's own top-view truck (cut from its last frame), so the truck never changes after the turn
       const front = (1217 - 639.5) * TS;
-      const back = front - TOP_LEN;
-      const half = (BOX.h / 2);
-      // chassis rails
-      g!.fillStyle = '#1f2125';
-      g!.fillRect(back + 40, -60, front - back - 380, 34);
-      g!.fillRect(back + 40, 26, front - back - 380, 34);
-      // tyres (axle positions taken from the clip's side view)
-      const tl = 92 * TS;
-      const tw = 30 * TS;
-      for (const f of [0.085, 0.31, 0.658, 0.737, 0.816]) {
-        const x = front - f * TOP_LEN - tl / 2;
-        for (const y of [-half - tw * 0.55, half - tw * 0.45]) {
-          g!.fillStyle = '#16181b';
-          g!.fillRect(x, y, tl, tw);
-          g!.fillStyle = 'rgba(255,255,255,0.10)';
-          const step = 22;
-          const off = ((roll % step) + step) % step;
-          for (let k = -off; k < tl; k += step) if (k >= 0) g!.fillRect(x + tl - k - 5, y + 3, 5, tw - 6);
-        }
-      }
-      if (ready(one['truck-top-cab'])) g!.drawImage(one['truck-top-cab'], -639.5 * TS, -360 * TS, 1280 * TS, 714 * TS);
-      // the container: as long as the clip's (it is a 40ft box), silver like it
-      const boxW = TOP_LEN - (front - (BOX.x + BOX.w));
-      if (ready(one['truck-top-box'])) g!.drawImage(one['truck-top-box'], back, BOX.y, boxW, BOX.h);
+      const k = TOP_LEN / TOP_CLIP.len;
+      const im = one['truck-top-clip'];
+      if (ready(im)) g!.drawImage(im!, front - TOP_LEN - TOP_CLIP.pad * k, -(TOP_CLIP.cy + TOP_CLIP.pad) * k, im!.naturalWidth * k, im!.naturalHeight * k);
     }
     /** Spin the truck's wheels in a clip frame: each rim is lifted from the frame and turned in place.
      *  (x0, y0, sc) place the truck in that frame, relative to the last frame; [cx, cy, cw, ch] is the frame on screen. */
