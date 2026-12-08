@@ -322,13 +322,14 @@ export default function Hero() {
               Tell us the product and the quantity. We find verified suppliers, check the goods and ship them to your door.
             </p>
             <div className="pointer-events-auto mt-8">
+              <span className="cta-glow-orange inline-block rounded-[18px]">
               <SpecularButton
                 size="lg"
                 radius={18}
-                tint="#ffffff"
-                tintOpacity={0.04}
-                textColor="#f5f5f5"
-                lineColor="#ffffff"
+                tint="#ff7a1a"
+                tintOpacity={0.14}
+                textColor="#fff4ea"
+                lineColor="#ffb070"
                 baseColor="#525252"
                 intensity={1}
                 idleIntensity={0.35}
@@ -347,6 +348,7 @@ export default function Hero() {
               >
                 What we source
               </SpecularButton>
+              </span>
             </div>
           </div>
         </div>
