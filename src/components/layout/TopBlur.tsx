@@ -1,3 +1,5 @@
+import { isLite } from '@/lib/perf';
+
 /**
  * Progressive blur along the top of the screen (as on the ClearPath template): content melts into
  * a soft blur as it scrolls up under the transparent header. Five stacked backdrop blurs, each
@@ -5,9 +7,9 @@
  * so it stays cheap while the page scrolls.
  */
 // Each backdrop blur re-samples the page every scroll frame, so keep the stack short (fewer on touch screens).
-const COARSE = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none)').matches;
-const LAYERS = COARSE ? [3, 12] : [2, 6, 14];
-const STEP = 100 / LAYERS.length;
+// On low-power machines (no graphics card) the blur is skipped: the colour wash below still softens the edge.
+const LAYERS = isLite() ? [] : [3, 12];
+const STEP = 100 / Math.max(1, LAYERS.length);
 
 export default function TopBlur({ tone, hidden }: { tone: 'dark' | 'light'; hidden?: boolean }) {
   return (

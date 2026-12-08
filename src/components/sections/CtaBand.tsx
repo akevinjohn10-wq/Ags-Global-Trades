@@ -11,7 +11,7 @@ export default function CtaBand() {
     <section aria-label="Start an order" className="aurora grain relative isolate overflow-hidden bg-ink text-white">
       <div aria-hidden="true" className="map-sweep pointer-events-none absolute inset-0 -z-10 overflow-hidden opacity-40">
         <div className="map-drift h-full w-full">
-          <DotMap theme="dark" hubs={allHubs} labels="none" intro={false} fit="cover" density={8} />
+          <DotMap theme="dark" hubs={allHubs} labels="none" intro={false} fit="cover" density={8} animated={false} />
         </div>
       </div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 -z-10 w-2/3 bg-gradient-to-r from-ink via-ink/70 to-transparent" />
