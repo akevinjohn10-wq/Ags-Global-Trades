@@ -5,6 +5,7 @@ import ScrubText from '@/components/ui/ScrubText';
 import { useInView } from '@/hooks/useInView';
 import { productCategories, services } from '@/data/siteContent';
 import './Statement.css';
+import BrandStory from './BrandStory';
 
 const FACTS = [
   { value: productCategories.length, suffix: '', label: 'Product categories we source' },
@@ -105,6 +106,7 @@ export default function Statement() {
         </div>
 
       </div>
+      <BrandStory />
     </section>
   );
 }
