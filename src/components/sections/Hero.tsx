@@ -326,10 +326,10 @@ export default function Hero() {
               <SpecularButton
                 size="lg"
                 radius={18}
-                tint="#ff7a1a"
-                tintOpacity={0.14}
-                textColor="#fff4ea"
-                lineColor="#ffb070"
+                tint="#f3bb86"
+                tintOpacity={0.12}
+                textColor="#fff8f0"
+                lineColor="#ffdcb8"
                 baseColor="#525252"
                 intensity={1}
                 idleIntensity={0.35}
