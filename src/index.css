@@ -460,7 +460,8 @@
 
 /* Footer map: slow drift and a light sweeping over it */
 .map-drift {
-  animation: map-drift 36s ease-in-out infinite alternate;
+  /* held still: a drifting full-width map cost a repaint every frame on laptops without a graphics card */
+  transform: translate3d(0, -1%, 0) scale(1.08);
 }
 
 @keyframes map-drift {
@@ -475,7 +476,7 @@
   pointer-events: none;
   background: linear-gradient(100deg, transparent 35%, rgba(123, 143, 201, 0.22) 50%, transparent 65%);
   background-size: 250% 100%;
-  animation: map-sweep 9s ease-in-out infinite;
+  background-position: 60% 0;
 }
 
 @keyframes map-sweep {

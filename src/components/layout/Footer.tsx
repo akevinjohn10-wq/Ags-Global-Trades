@@ -86,7 +86,7 @@ export default function Footer() {
     <footer className="aurora grain relative isolate overflow-hidden bg-ink text-white">
       <div aria-hidden="true" className="map-sweep pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] overflow-hidden opacity-50">
         <div className="map-drift h-full w-full">
-          <DotMap theme="dark" hubs={allHubs} labels="none" intro={false} fit="cover" density={8} />
+          <DotMap theme="dark" hubs={allHubs} labels="none" intro={false} fit="cover" density={8} animated={false} />
         </div>
       </div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[200px] -z-10 h-[320px] bg-gradient-to-b from-transparent to-ink" />
@@ -191,18 +191,6 @@ export default function Footer() {
       {/* Oversized wordmark made of dots that scatter around the cursor */}
       <div className="container-x hidden sm:block">
         <DotWordmark text="AGS GLOBAL TRADE" className="h-[16vw] max-h-[220px]" />
-      </div>
-
-      {/* Category ticker */}
-      <div className="marquee-pause overflow-hidden border-t border-white/10 py-4">
-        <ul className="flex w-max animate-marquee items-center whitespace-nowrap">
-          {[...productCategories, ...productCategories].map((c, i) => (
-            <li key={`${c.name}-${i}`} aria-hidden={i >= productCategories.length} className="flex items-center gap-6 pr-6 font-display text-[18px] text-white/30">
-              <span className="h-1.5 w-1.5 bg-accent2" aria-hidden="true" />
-              {c.name}
-            </li>
-          ))}
-        </ul>
       </div>
 
       <div className="border-t border-white/10">
