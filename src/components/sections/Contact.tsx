@@ -1,5 +1,5 @@
 import { Clock, Instagram, Linkedin, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
-import InquiryForm from '@/components/contact/InquiryForm';
+import InquiryQuiz from '@/components/contact/InquiryQuiz';
 import Reveal from '@/components/ui/Reveal';
 import SectionHeading from '@/components/ui/SectionHeading';
 import { contactDetails } from '@/data/siteContent';
@@ -68,12 +68,12 @@ export default function Contact() {
         <Reveal delay={150} className="lg:col-span-6 lg:col-start-7">
           <div className="rounded-lg border border-line bg-paper p-6 shadow-[0_40px_90px_-50px_rgba(27,30,36,0.35)] sm:p-10">
             <div className="mb-8 flex flex-col gap-1.5 border-b border-line pb-6 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-              <p className="font-display text-[22px] font-medium text-ink">Request a quote</p>
+              <p className="font-display text-[22px] font-medium text-ink">Get a quote in 6 taps</p>
               <span className="mono-caps text-soft">
                 Reply in 1 business day
               </span>
             </div>
-            <InquiryForm />
+            <InquiryQuiz />
           </div>
         </Reveal>
       </div>
